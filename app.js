@@ -47,6 +47,7 @@
 
   let tracks = readLibrary();
   let selectedId = tracks[0]?.id ?? null;
+  let activeAlbumTrack = null;
   let player = null;
   let playerReady = false;
   let apiScript = null;
@@ -152,7 +153,7 @@
   }
 
   function updateCurrent() {
-    const track = currentTrack();
+    const track = activeAlbumTrack || currentTrack();
     ui.title.textContent = track ? track.title : "Nothing selected";
     ui.artist.textContent = track ? (track.artist || "Artist not set") : "Choose a track from your library";
     ui.open.href = track ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : "https://www.youtube.com/";
@@ -200,17 +201,23 @@
       list.className = "album-tracklist";
       album.tracks.forEach(([trackTitle, videoId]) => {
         const item = document.createElement("li");
-        const label = document.createElement("span");
-        label.textContent = trackTitle;
-        item.append(label);
         if (videoId) {
-          const link = document.createElement("a");
-          link.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId);
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "YouTube ↗";
-          link.setAttribute("aria-label", "Open " + trackTitle + " on YouTube");
-          item.append(link);
+          const play = document.createElement("button");
+          play.className = "album-track-play";
+          play.type = "button";
+          play.textContent = trackTitle;
+          play.setAttribute("aria-label", "Play " + trackTitle + " by " + album.artist);
+          play.addEventListener("click", () => selectAlbumTrack(album, trackTitle, videoId));
+          item.append(play);
+        } else {
+          const search = document.createElement("a");
+          search.className = "album-track-search";
+          search.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(album.artist + " " + trackTitle);
+          search.target = "_blank";
+          search.rel = "noopener noreferrer";
+          search.textContent = trackTitle + " · Search YouTube ↗";
+          search.setAttribute("aria-label", "Search YouTube for " + trackTitle + " by " + album.artist);
+          item.append(search);
         }
         list.append(item);
       });
@@ -282,10 +289,25 @@
     ui.list.append(fragment);
   }
 
+  function selectAlbumTrack(album, title, videoId) {
+    activeAlbumTrack = { title, artist: album.artist, videoId };
+    updateCurrent();
+    renderLibrary();
+    if (playerReady && player) {
+      player.loadVideoById(videoId);
+      setStatus("Loading selected album track");
+      ui.help.textContent = "Playing " + title + " from " + album.title + ". YouTube controls remain available in the player.";
+    } else {
+      setStatus("Connecting to YouTube");
+      ui.help.textContent = "Album track selected. Press Play when the YouTube player is ready.";
+    }
+  }
+
   function selectTrack(id) {
     const track = tracks.find((item) => item.id === id);
     if (!track) return;
     selectedId = track.id;
+    activeAlbumTrack = null;
     updateCurrent();
     renderLibrary();
     if (playerReady && player) {
@@ -379,7 +401,7 @@
             setStatus("YouTube player ready", "ready");
             ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
             hideNotice();
-            const selected = currentTrack();
+            const selected = activeAlbumTrack || currentTrack();
             if (selected) player.cueVideoById(selected.videoId);
           },
           onStateChange: handlePlayerState,
