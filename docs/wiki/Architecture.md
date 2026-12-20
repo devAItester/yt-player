@@ -11,7 +11,7 @@
             v
           Browser
       - Catalogue UI
-      - localStorage
+      - localStorage (saved tracks and UI state: selection, expanded albums, search, scroll position)
       - Automatic YouTube IFrame API loader
       - Connection notice / Retry
             |
@@ -53,3 +53,8 @@ When a user presses Retry, the connection notice remains visible. The Retry butt
 ## Album catalogue
 
 Album records are bundled catalogue metadata and are rendered separately from the user's saved individual tracks. Each album has an ID, title, artist, year, source URL, and ordered track list. A track's YouTube video ID is optional: only verified IDs receive a direct YouTube link. Album metadata does not get flattened into the personal track queue, and the existing localStorage track schema remains unchanged.
+
+
+## Restoring interface state
+
+The browser stores the selected library item, selected album playlist position, expanded album IDs, search query, and page scroll position in a separate versioned localStorage entry. On startup, the app restores the interface and cues a previously selected playlist with `cuePlaylist`; it does not resume audio automatically. A direct user selection uses `loadPlaylist` and may begin playback.
