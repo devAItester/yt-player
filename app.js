@@ -224,8 +224,8 @@
 
     const track = currentTrack();
     player = new window.YT.Player("youtube-player", {
-      width: "100%",
-      height: "100%",
+      width: 640,
+      height: 360,
       videoId: track ? track.videoId : undefined,
       playerVars: {
         controls: 1,
