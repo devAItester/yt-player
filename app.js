@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "yt-player-library-v1";
+  const UI_STATE_KEY = "yt-player-ui-state-v1";
+  const uiState = readUiState();
   const SEED = { id: "seed-i-have-a-dream", videoId: "LxBbX9IdA2Y", title: "I Have A Dream", artist: "" };
   const ALBUMS = [
     {
@@ -44,14 +46,68 @@
   };
 
   let tracks = readLibrary();
-  let selectedId = tracks[0]?.id ?? null;
-  let activeAlbumTrack = null;
+  let selectedId = tracks.some((track) => track.id === uiState.selectedId)
+    ? uiState.selectedId : (tracks[0]?.id ?? null);
+  let activeAlbumTrack = restoreAlbumSelection(uiState.activeAlbumTrack);
+  let openAlbumIds = new Set(Array.isArray(uiState.openAlbumIds) ? uiState.openAlbumIds : []);
+  let restorePending = Boolean(activeAlbumTrack);
+  let scrollSaveTimer = null;
   let player = null;
   let playerReady = false;
   let apiScript = null;
   let apiTimer = null;
   let readyTimer = null;
   let retryLoading = true;
+
+  function readUiState() {
+    try {
+      const raw = localStorage.getItem(UI_STATE_KEY);
+      if (!raw) return {};
+      const value = JSON.parse(raw);
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      console.warn("Could not read the saved interface state:", error);
+      return {};
+    }
+  }
+
+  function restoreAlbumSelection(saved) {
+    if (!saved || typeof saved.albumId !== "string") return null;
+    const album = ALBUMS.find((item) => item.id === saved.albumId);
+    if (!album || album.youtubeMusicPlaylistId !== saved.playlistId) return null;
+    const index = Number.isInteger(saved.playlistIndex) && saved.playlistIndex >= 0
+      ? saved.playlistIndex : 0;
+    const fullAlbum = saved.fullAlbum === true;
+    return {
+      albumId: album.id,
+      title: fullAlbum ? album.title : (album.tracks[index]?.[0] || album.title),
+      artist: album.artist,
+      videoId: null,
+      albumUrl: album.youtubeMusicUrl,
+      playlistId: album.youtubeMusicPlaylistId,
+      playlistIndex: index,
+      fullAlbum
+    };
+  }
+
+  function saveUiState() {
+    try {
+      localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+        selectedId,
+        activeAlbumTrack: activeAlbumTrack ? {
+          albumId: activeAlbumTrack.albumId,
+          playlistId: activeAlbumTrack.playlistId,
+          playlistIndex: activeAlbumTrack.playlistIndex,
+          fullAlbum: activeAlbumTrack.fullAlbum === true
+        } : null,
+        openAlbumIds: [...openAlbumIds],
+        search: ui.search.value,
+        scrollY: window.scrollY
+      }));
+    } catch (error) {
+      console.warn("Could not save the interface state:", error);
+    }
+  }
 
   function readLibrary() {
     try {
@@ -166,6 +222,10 @@
     const visible = ALBUMS.filter((album) =>
       (album.title + " " + album.artist + " " + album.tracks.map((track) => track[0]).join(" ")).toLowerCase().includes(query)
     );
+    const previouslyOpen = new Set(
+      Array.from(ui.albums.querySelectorAll("details[open]")).map((card) => card.dataset.albumId)
+    );
+    previouslyOpen.forEach((id) => openAlbumIds.add(id));
     ui.albums.replaceChildren();
     ui.albumCount.textContent = String(ALBUMS.length).padStart(2, "0");
     if (!visible.length) {
@@ -176,12 +236,16 @@
       return;
     }
     const fragment = document.createDocumentFragment();
-    const previouslyOpen = new Set(Array.from(ui.albums.querySelectorAll("details[open]")).map((card) => card.dataset.albumId));
     visible.forEach((album) => {
       const card = document.createElement("details");
       card.className = "album-card";
       card.dataset.albumId = album.id;
-      card.open = previouslyOpen.has(album.id);
+      card.open = openAlbumIds.has(album.id);
+      card.addEventListener("toggle", () => {
+        if (card.open) openAlbumIds.add(album.id);
+        else openAlbumIds.delete(album.id);
+        saveUiState();
+      });
       const summary = document.createElement("summary");
       const cover = document.createElement("span");
       cover.className = "album-cover";
@@ -308,10 +372,11 @@
 
   function selectAlbumPlaylist(album) {
     activeAlbumTrack = {
-      title: album.title, artist: album.artist, videoId: null,
+      albumId: album.id, title: album.title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl, playlistId: album.youtubeMusicPlaylistId,
-      playlistIndex: 0
+      playlistIndex: 0, fullAlbum: true
     };
+    saveUiState();
     updateCurrent();
     if (playerReady && player) {
       player.loadPlaylist({ list: album.youtubeMusicPlaylistId, listType: "playlist", index: 0 });
@@ -325,11 +390,13 @@
 
   function selectAlbumTrack(album, title, index) {
     activeAlbumTrack = {
-      title, artist: album.artist, videoId: null,
+      albumId: album.id, title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl,
       playlistId: album.youtubeMusicPlaylistId,
-      playlistIndex: index
+      playlistIndex: index,
+      fullAlbum: false
     };
+    saveUiState();
     updateCurrent();
     renderLibrary();
     if (playerReady && player) {
@@ -347,6 +414,7 @@
     if (!track) return;
     selectedId = track.id;
     activeAlbumTrack = null;
+    saveUiState();
     updateCurrent();
     renderLibrary();
     if (playerReady && player) {
@@ -441,11 +509,17 @@
             ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
             hideNotice();
             if (activeAlbumTrack?.playlistId) {
-              player.loadPlaylist({
+              const playlistOptions = {
                 list: activeAlbumTrack.playlistId,
                 listType: "playlist",
                 index: activeAlbumTrack.playlistIndex
-              });
+              };
+              if (restorePending) {
+                player.cuePlaylist(playlistOptions);
+                restorePending = false;
+              } else {
+                player.loadPlaylist(playlistOptions);
+              }
             } else {
               const selected = currentTrack();
               if (selected) player.cueVideoById(selected.videoId);
@@ -565,7 +639,11 @@
   });
   ui.retry.addEventListener("click", retryConnection);
   ui.dismiss.addEventListener("click", hideNotice);
-  ui.search.addEventListener("input", renderLibrary);
+  ui.search.value = typeof uiState.search === "string" ? uiState.search : "";
+  ui.search.addEventListener("input", () => {
+    saveUiState();
+    renderLibrary();
+  });
   ui.previous.addEventListener("click", () => moveSelection(-1));
   ui.next.addEventListener("click", () => moveSelection(1));
 
@@ -587,6 +665,7 @@
     tracks.unshift(track);
     selectedId = track.id;
     saveLibrary();
+    saveUiState();
     ui.form.reset();
     showFormMessage("Added to your local library.", false);
     updateCurrent();
@@ -600,6 +679,11 @@
       ui.search.focus();
     }
   });
+
+  window.addEventListener("scroll", () => {
+    if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = window.setTimeout(saveUiState, 180);
+  }, { passive: true });
 
   window.addEventListener("offline", () => {
     setStatus("Offline", "error");
@@ -619,6 +703,9 @@
   window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
   updateCurrent();
   renderLibrary();
+  if (Number.isFinite(uiState.scrollY) && uiState.scrollY > 0) {
+    window.requestAnimationFrame(() => window.scrollTo(0, uiState.scrollY));
+  }
 
   // Connect in the background; do not start audio automatically.
   loadYouTubePlayer();
