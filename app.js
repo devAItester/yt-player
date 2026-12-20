@@ -23,8 +23,8 @@
       id: "dominic-miller-neil-stacey-new-dawn",
       title: "New Dawn",
       artist: "Dominic Miller & Neil Stacey",
-      year: 2001,
-      sourceUrl: "https://open.spotify.com/album/2JgdFqCjh2yCbIxTSK5Mq8",
+      year: 2002,
+      sourceUrl: "https://dominicmiller.com/discography/",
       tracks: [
         ["New Dawn"], ["La Belle Dame Sans Regrets"], ["El Fado"], ["La Boca"],
         ["Dylan"], ["David"], ["Rush Hour"], ["Promise"],
@@ -228,7 +228,8 @@
 
   function renderLibrary() {
     const query = ui.search.value.trim().toLowerCase();
-    const visible = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));\n    renderAlbums(query);
+    const visible = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));
+    renderAlbums(query);
     ui.list.replaceChildren();
     ui.count.textContent = String(tracks.length).padStart(2, "0");
     ui.summary.textContent = ALBUMS.length + (ALBUMS.length === 1 ? " album" : " albums") + " · " + tracks.length + (tracks.length === 1 ? " saved track" : " saved tracks");
