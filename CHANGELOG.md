@@ -62,3 +62,11 @@ All notable project changes are recorded here.
 ### Changed
 - Library summary now reports album and saved-track counts separately.
 - Existing user-saved tracks and their localStorage format are preserved.
+
+
+## 0.2.1 — 2026-12-20
+
+### Fixed
+- Album tracks with verified YouTube video IDs are now selectable and play in the embedded YouTube player.
+- Album tracks without a verified video ID are offered as YouTube search links instead of inert text.
+- Selecting an album track updates Now Playing without adding it to the personal saved-track queue.
