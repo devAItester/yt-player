@@ -49,3 +49,4 @@ All notable project changes are recorded here.
 - The connection notice and animated loader are visible immediately on page open, before the deferred app script starts.
 - Initial YouTube API loading now reports the same staged progress as a manual Retry.
 - The loading notice cannot be dismissed mid-connection; Retry and Dismiss return when the attempt finishes or fails.
+- The notice's accessible busy state stays synchronised with connection progress.

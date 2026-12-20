@@ -85,6 +85,7 @@
   function setRetryLoading(loading) {
     retryLoading = loading;
     ui.notice.classList.toggle("is-loading", loading);
+    ui.notice.setAttribute("aria-busy", String(loading));
     ui.retry.disabled = loading;
     ui.retry.setAttribute("aria-busy", String(loading));
     ui.retry.textContent = loading ? "Connecting…" : "Retry";
