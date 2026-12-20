@@ -1,10 +1,6 @@
 # Development
 
-> Draft for the GitHub Wiki. Publish as the Wiki page named Development.
-
-## Requirements
-
-A modern browser is sufficient. There is no package manager or compilation step.
+> Draft for the repository Wiki. Publish as Development when the Wiki repository is available.
 
 ## Local preview
 
@@ -14,21 +10,31 @@ Run from the repository root:
 
 Open http://localhost:8000.
 
-## Files
+## Relevant files
 
-- index.html — application structure and player placeholder.
-- styles.css — responsive visual system.
-- app.js — local catalogue, URL parsing, and IFrame Player API integration.
-- privacy.html — local storage and YouTube data-flow notice.
+- index.html — app markup, player area and connection notice.
+- styles.css — visual system.
+- connections.css — in-flow connection notice.
+- app.js — library, automatic IFrame API loader, player lifecycle and connectivity handling.
+- privacy.html — local storage and automatic YouTube API disclosure.
 - terms.html — project and YouTube terms.
 - AGENTS.md — agent and contribution constraints.
-- CHANGELOG.md — user-visible change history.
+- CHANGELOG.md — release history.
+
+## Playback behaviour
+
+- The YouTube IFrame API loads automatically after page load.
+- The page does not autoplay audio.
+- Selecting a track or pressing Play is a user action that may start playback.
+- If the player cannot connect, the connection banner appears with Retry where appropriate.
+- The banner must not overlay the YouTube player.
 
 ## Validation
 
 - Syntax check: node --check app.js.
-- Test first load and confirm the player does not contact YouTube until the user clicks Connect YouTube player.
-- Connect the player and confirm the visible YouTube iframe loads.
-- Add a YouTube Music URL, reload, search and remove a track.
-- Test unavailable and embedding-disabled videos.
+- Test with browser online and verify that the player becomes ready without a Connect button.
+- Verify that audio does not start until the user action.
+- Test offline page load, then restore network and verify automatic retry.
+- Test blocked API script and player initialisation timeout.
+- Test video embedding-disabled errors.
 - Check keyboard navigation and a narrow mobile viewport.
