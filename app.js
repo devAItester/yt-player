@@ -96,8 +96,12 @@
   function saveUiState() {
     if (playerReady && player) {
       try {
-        const currentTime = player.getCurrentTime();
-        if (Number.isFinite(currentTime) && currentTime >= 0) playbackTimeSeconds = currentTime;
+        if (player.getPlayerState() === window.YT.PlayerState.ENDED) {
+          playbackTimeSeconds = 0;
+        } else {
+          const currentTime = player.getCurrentTime();
+          if (Number.isFinite(currentTime) && currentTime >= 0) playbackTimeSeconds = currentTime;
+        }
         if (activeAlbumTrack) {
           const currentIndex = player.getPlaylistIndex();
           if (Number.isInteger(currentIndex) && currentIndex >= 0) activeAlbumTrack.playlistIndex = currentIndex;
