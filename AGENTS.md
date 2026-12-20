@@ -8,13 +8,17 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Use the official YouTube IFrame Player API for playback. The embedded player must remain visible and retain YouTube controls and branding.
 - Never extract, proxy, download, re-host, or separately expose YouTube audio/video streams. Do not add yt-dlp, direct media URLs, unofficial player clients, or a backend stream relay.
 - Do not claim that the app controls or guarantees YouTube audio bitrate or quality. YouTube chooses playback quality.
-- Do not automatically start playback on page load. Loading the YouTube player must follow a clear user action.
+- Load the official YouTube IFrame Player API automatically in the background when the page opens.
+- Loading or cueing the player must never start audio. Playback starts only after a user selects a track or presses Play.
+- Show a non-overlay connection notice with Retry when the browser is offline, the API script fails or times out, or the iframe player does not become ready. Listen for online/offline events and retry after connectivity returns.
 - Do not add Google account credentials, cookies, or tokens to this project.
 
 ## YouTube and privacy
 - Do not obscure player controls, branding, ads, or attribution.
 - Keep the player visible at a usable size (at least 200 × 200 px; target 480 × 270 px or larger where layout allows).
 - Explain that catalogue data is stored in browser local storage and that the embedded player communicates directly with YouTube.
+- The YouTube API is loaded on page open; keep the Privacy Notice aligned with this behaviour.
+- Connection notices must stay in normal document flow and must never cover any part of the YouTube player.
 - Update the Privacy Notice and Terms when storage, data collection, or third-party integrations change.
 
 ## Development
