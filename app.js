@@ -51,6 +51,9 @@
   let activeAlbumTrack = restoreAlbumSelection(uiState.activeAlbumTrack);
   let openAlbumIds = new Set(Array.isArray(uiState.openAlbumIds) ? uiState.openAlbumIds : []);
   let restorePending = Boolean(activeAlbumTrack);
+  let playbackTimeSeconds = Number.isFinite(uiState.playbackTimeSeconds) && uiState.playbackTimeSeconds > 0
+    ? uiState.playbackTimeSeconds : 0;
+  let pendingSeekSeconds = playbackTimeSeconds;
   let scrollSaveTimer = null;
   let player = null;
   let playerReady = false;
@@ -91,6 +94,18 @@
   }
 
   function saveUiState() {
+    if (playerReady && player) {
+      try {
+        const currentTime = player.getCurrentTime();
+        if (Number.isFinite(currentTime) && currentTime >= 0) playbackTimeSeconds = currentTime;
+        if (activeAlbumTrack) {
+          const currentIndex = player.getPlaylistIndex();
+          if (Number.isInteger(currentIndex) && currentIndex >= 0) activeAlbumTrack.playlistIndex = currentIndex;
+        }
+      } catch (error) {
+        console.warn("Could not read the current YouTube playback position:", error);
+      }
+    }
     try {
       localStorage.setItem(UI_STATE_KEY, JSON.stringify({
         selectedId,
@@ -102,7 +117,8 @@
         } : null,
         openAlbumIds: [...openAlbumIds],
         search: ui.search.value,
-        scrollY: window.scrollY
+        scrollY: window.scrollY,
+        playbackTimeSeconds
       }));
     } catch (error) {
       console.warn("Could not save the interface state:", error);
@@ -372,6 +388,8 @@
 
   function selectAlbumPlaylist(album) {
     restorePending = false;
+    playbackTimeSeconds = 0;
+    pendingSeekSeconds = null;
     activeAlbumTrack = {
       albumId: album.id, title: album.title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl, playlistId: album.youtubeMusicPlaylistId,
@@ -391,6 +409,8 @@
 
   function selectAlbumTrack(album, title, index) {
     restorePending = false;
+    playbackTimeSeconds = 0;
+    pendingSeekSeconds = null;
     activeAlbumTrack = {
       albumId: album.id, title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl,
@@ -417,6 +437,8 @@
     selectedId = track.id;
     activeAlbumTrack = null;
     restorePending = false;
+    playbackTimeSeconds = 0;
+    pendingSeekSeconds = null;
     saveUiState();
     updateCurrent();
     renderLibrary();
@@ -479,11 +501,20 @@
 
   function handlePlayerState(event) {
     const state = window.YT.PlayerState;
+    if (event.data === state.CUED && pendingSeekSeconds !== null && pendingSeekSeconds > 0) {
+      const seekTo = pendingSeekSeconds;
+      pendingSeekSeconds = null;
+      player.seekTo(seekTo, true);
+      playbackTimeSeconds = seekTo;
+      saveUiState();
+    }
     if (event.data === state.PLAYING) {
       setStatus("Playing on YouTube", "ready");
       ui.play.textContent = "Pause";
       hideNotice();
     } else if (event.data === state.PAUSED || event.data === state.ENDED || event.data === state.CUED) {
+      if (event.data === state.ENDED) playbackTimeSeconds = 0;
+      saveUiState();
       setStatus(event.data === state.ENDED ? "Track ended" : "Ready to play", "ready");
       ui.play.textContent = "Play selected track";
     } else if (event.data === state.BUFFERING) {
@@ -690,6 +721,14 @@
   }, { passive: true });
 
   window.addEventListener("pagehide", saveUiState);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveUiState();
+  });
+  window.setInterval(() => {
+    if (playerReady && player && player.getPlayerState() === window.YT.PlayerState.PLAYING) {
+      saveUiState();
+    }
+  }, 2000);
 
   window.addEventListener("offline", () => {
     setStatus("Offline", "error");
