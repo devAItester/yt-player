@@ -67,3 +67,8 @@ The user directly supplied and identified this YouTube Music album page as *The 
 - Full album: https://music.youtube.com/playlist?list=OLAK5uy_kl_SxoXRLw-Zh6bCZVrweWzdNpPg3756c
 - Album tracklist: 11 tracks, in the order listed above from the official Curb Records catalogue.
 - Catalogue rule: when the YouTube Music album page is found, add the album as a whole and link to that release. Do not make album availability depend on whether every track has a separate YouTube video ID.
+
+
+## Album playback behaviour
+
+For the user-supplied Fairfield Four YouTube Music album playlist, each track row is a button. Selecting a track calls the official YouTube IFrame Player API `loadPlaylist({ list: playlistId, listType: "playlist", index })` with its zero-based album position. No separate per-track video ID is required. If selected before player initialisation, the selection is retained and loaded in the player-ready callback. Browser playback still requires a runtime test.
