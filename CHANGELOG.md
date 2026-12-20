@@ -34,3 +34,11 @@ All notable project changes are recorded here.
 ### Documentation
 - Updated the Privacy Notice to disclose automatic YouTube API loading on page open.
 - Updated agent rules and Wiki drafts to define background player connection and non-overlay notifications.
+
+
+## 0.1.3 — 2026-12-20
+
+### Changed
+- Retry now remains visible while reconnecting and switches to a disabled Connecting… state with an animated spinner.
+- Connection notification reports the current stage: network check, YouTube API loading, and embedded player initialisation.
+- Retry returns to its normal state when the player becomes ready or a failure is reported.

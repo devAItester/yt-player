@@ -26,3 +26,8 @@ A personal music catalogue with a custom browsing interface and playback through
 
 - Repository: https://github.com/devAItester/yt-player
 - Site: https://devaitester.github.io/yt-player/
+
+
+## Connection retry feedback
+
+Retry displays an in-place loader. The button is disabled and shows "Connecting…" while the page checks connectivity, downloads the IFrame API, and waits for the embedded player. A successful connection clears the notice; an error restores Retry with an explanation.

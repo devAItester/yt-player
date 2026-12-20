@@ -38,3 +38,13 @@ Open http://localhost:8000.
 - Test blocked API script and player initialisation timeout.
 - Test video embedding-disabled errors.
 - Check keyboard navigation and a narrow mobile viewport.
+
+
+## Retry loader validation
+
+- Press Retry while the connection is unavailable. The notice must remain visible.
+- Confirm the button becomes disabled, displays a spinner and says "Connecting…".
+- Confirm the status text explains the current connection stage.
+- When the player becomes ready, the notice disappears and the Play button becomes enabled.
+- When retry fails, the Retry button is restored with the failure explanation.
+- Verify reduced-motion preference is respected.

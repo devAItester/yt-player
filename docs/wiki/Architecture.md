@@ -42,3 +42,8 @@ navigator.onLine is only a browser network hint; it does not prove that YouTube 
 - Keep the YouTube player visible and do not cover controls, branding, ads, or attribution.
 - Do not extract, proxy, host, or separately expose YouTube media streams.
 - Do not autoplay audio on page load.
+
+
+## Retry feedback
+
+When a user presses Retry, the connection notice remains visible. The Retry button is disabled and shows a spinner with "Connecting…". The notice text advances through network check, IFrame API download, and embedded-player initialisation. On success the notice disappears; on failure the error message and Retry action return. The loader is part of the notice in normal document flow and never covers the YouTube iframe.

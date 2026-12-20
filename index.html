@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#11131a">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="connections.css">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="A personal music catalogue powered by the YouTube embedded player.">
   <title>yt-player — Your music shelf</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -20,7 +19,7 @@
       <a class="external-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Music ↗</a>
     </header><aside id="connection-notice" class="connection-notice" role="alert" aria-live="assertive" hidden>
       <div class="notice-copy"><strong id="connection-title">YouTube is unavailable</strong><p id="connection-message">The player could not connect to YouTube.</p></div>
-      <div class="notice-actions"><button id="retry-connection" class="button button-accent" type="button">Retry</button><button id="dismiss-notice" class="button button-quiet" type="button">Dismiss</button></div>
+      <div class="notice-actions"><button id="retry-connection" class="button button-accent" type="button" aria-busy="false">Retry</button><button id="dismiss-notice" class="button button-quiet" type="button">Dismiss</button></div>
     </aside>
 
     <main>

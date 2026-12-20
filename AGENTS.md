@@ -32,3 +32,11 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Canonical project documentation belongs in the GitHub Wiki.
 - If Wiki publishing is unavailable in the active GitHub integration, maintain temporary page drafts under docs/wiki/ and explicitly mark them as drafts until copied to the Wiki.
 - Keep agent rules here and release history in CHANGELOG.md.
+
+
+## Connection retry UI
+- When Retry is pressed, keep the connection notice visible.
+- Disable the Retry button and show an animated spinner with the label "Connecting…".
+- Communicate the current stage in the notice: checking network, downloading the YouTube IFrame API, or waiting for the embedded player to initialise.
+- Restore the Retry button when the player is ready or a retryable error occurs.
+- Respect prefers-reduced-motion for the spinner.

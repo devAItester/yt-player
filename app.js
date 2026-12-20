@@ -23,6 +23,7 @@
   let apiScript = null;
   let apiTimer = null;
   let readyTimer = null;
+  let retryLoading = false;
 
   function readLibrary() {
     try {
@@ -81,7 +82,23 @@
     ui.status.classList.toggle("error", state === "error");
   }
 
+  function setRetryLoading(loading) {
+    retryLoading = loading;
+    ui.retry.disabled = loading;
+    ui.retry.classList.toggle("is-loading", loading);
+    ui.retry.setAttribute("aria-busy", String(loading));
+    ui.retry.textContent = loading ? "Connecting…" : "Retry";
+  }
+
+  function updateNoticeProgress(title, message) {
+    ui.noticeTitle.textContent = title;
+    ui.noticeMessage.textContent = message;
+    ui.retry.hidden = false;
+    ui.notice.hidden = false;
+  }
+
   function showNotice(title, message, retryable) {
+    setRetryLoading(false);
     ui.noticeTitle.textContent = title;
     ui.noticeMessage.textContent = message;
     ui.retry.hidden = !retryable;
@@ -247,6 +264,9 @@
 
   function createPlayer() {
     if (player || !window.YT || !window.YT.Player) return;
+    if (retryLoading) {
+      updateNoticeProgress("Preparing YouTube player", "The player API is loaded. Waiting for the embedded player to become ready…");
+    }
     const track = currentTrack();
     try {
       player = new window.YT.Player("youtube-player", {
@@ -258,6 +278,7 @@
           onReady: () => {
             playerReady = true;
             clearTimers();
+            setRetryLoading(false);
             updateCurrent();
             setStatus("YouTube player ready", "ready");
             ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
@@ -287,14 +308,21 @@
   function onYouTubeIframeAPIReady() {
     clearTimers();
     apiScript = null;
+    if (retryLoading) {
+      updateNoticeProgress("Preparing YouTube player", "YouTube responded. Initialising the embedded player…");
+    }
     createPlayer();
   }
 
   function loadYouTubePlayer() {
-    if (playerReady) return;
+    if (playerReady) {
+      setRetryLoading(false);
+      hideNotice();
+      return;
+    }
     if (!navigator.onLine) {
       setStatus("Offline", "error");
-      showNotice("No internet connection", "Your browser reports that it is offline. The player will retry automatically when the connection returns.", false);
+      showNotice("No internet connection", "Your browser reports that it is offline. Restore the connection and retry.", true);
       return;
     }
 
@@ -313,6 +341,9 @@
 
     setStatus("Connecting to YouTube");
     ui.help.textContent = "Loading the official YouTube player in the background.";
+    if (retryLoading) {
+      updateNoticeProgress("Connecting to YouTube", "Network is available. Downloading the official YouTube player API…");
+    }
     apiScript = document.createElement("script");
     apiScript.src = "https://www.youtube.com/iframe_api";
     apiScript.async = true;
@@ -333,23 +364,32 @@
         clearTimers();
         setStatus("YouTube connection timed out", "error");
         ui.help.textContent = "The YouTube player API did not load within 15 seconds.";
-        showNotice("YouTube is not responding", "The player API did not load. Check whether YouTube is reachable from this browser, then retry.", true);
+        showNotice("YouTube is not responding", "The player API did not load within 15 seconds. Check whether YouTube is reachable from this browser, then retry.", true);
       }
     }, 15000);
   }
 
   function retryConnection() {
-    hideNotice();
+    if (retryLoading) return;
+
+    setRetryLoading(true);
+    setStatus("Reconnecting to YouTube");
+    updateNoticeProgress("Reconnecting to YouTube", "Checking the network connection…");
+    ui.help.textContent = "Retry requested. Checking connectivity and reconnecting to the YouTube player.";
+
     if (player) {
       try { player.destroy(); } catch (error) { console.warn("Could not reset the player:", error); }
       player = null;
     }
     playerReady = false;
+    updateCurrent();
+
     if (apiScript) {
       apiScript.remove();
       apiScript = null;
     }
     clearTimers();
+
     loadYouTubePlayer();
   }
 
