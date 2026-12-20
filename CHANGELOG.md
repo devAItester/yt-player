@@ -121,3 +121,11 @@ All notable project changes are recorded here.
 
 ### Documentation
 - Clarified that browser-local storage also contains interface state, not only saved tracks.
+
+
+## 0.2.8 — 2026-12-21
+
+### Fixed
+- Save the current YouTube playback timestamp periodically and when playback is paused, the page is hidden, or the page is closed.
+- Restore the saved timestamp after the selected video or album playlist has been cued, without automatically starting playback.
+- Reset the saved timestamp when the user selects a different track or album entry.
