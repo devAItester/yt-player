@@ -1,100 +1,76 @@
 (() => {
   "use strict";
 
-  const LIBRARY_KEY = "yt-player-library-v1";
-  const SEED_TRACK = {
-    id: "seed-i-have-a-dream",
-    videoId: "LxBbX9IdA2Y",
-    title: "I Have A Dream",
-    artist: "",
-    addedAt: "2026-12-20T00:00:00.000Z"
-  };
-
+  const STORAGE_KEY = "yt-player-library-v1";
+  const SEED = { id: "seed-i-have-a-dream", videoId: "LxBbX9IdA2Y", title: "I Have A Dream", artist: "" };
+  const el = (selector) => document.querySelector(selector);
   const ui = {
-    status: document.querySelector("#player-status"),
-    currentTitle: document.querySelector("#current-title"),
-    currentArtist: document.querySelector("#current-artist"),
-    openYouTube: document.querySelector("#open-youtube"),
-    trackList: document.querySelector("#track-list"),
-    trackCount: document.querySelector("#track-count"),
-    librarySummary: document.querySelector("#library-summary"),
-    search: document.querySelector("#library-search"),
-    form: document.querySelector("#add-track-form"),
-    videoUrl: document.querySelector("#video-url"),
-    title: document.querySelector("#track-title"),
-    artist: document.querySelector("#track-artist"),
-    formMessage: document.querySelector("#form-message"),
-    loadPlayer: document.querySelector("#load-player"),
-    playPause: document.querySelector("#play-pause"),
-    playerHelp: document.querySelector("#player-help"),
-    previous: document.querySelector("#previous-track"),
-    next: document.querySelector("#next-track")
+    status: el("#player-status"), title: el("#current-title"), artist: el("#current-artist"),
+    open: el("#open-youtube"), list: el("#track-list"), count: el("#track-count"),
+    summary: el("#library-summary"), search: el("#library-search"), form: el("#add-track-form"),
+    url: el("#video-url"), inputTitle: el("#track-title"), inputArtist: el("#track-artist"),
+    formMessage: el("#form-message"), play: el("#play-pause"), help: el("#player-help"),
+    previous: el("#previous-track"), next: el("#next-track"),
+    notice: el("#connection-notice"), noticeTitle: el("#connection-title"),
+    noticeMessage: el("#connection-message"), retry: el("#retry-connection"),
+    dismiss: el("#dismiss-notice")
   };
 
   let tracks = readLibrary();
-  let selectedTrackId = tracks.length ? tracks[0].id : null;
+  let selectedId = tracks[0]?.id ?? null;
   let player = null;
   let playerReady = false;
   let apiScript = null;
-  let apiLoadTimeout = null;
+  let apiTimer = null;
+  let readyTimer = null;
 
   function readLibrary() {
     try {
-      const saved = localStorage.getItem(LIBRARY_KEY);
-      if (saved === null) return [{ ...SEED_TRACK }];
-      const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return [{ ...SEED_TRACK }];
-      return parsed.filter((track) =>
-        track &&
-        typeof track.videoId === "string" &&
-        /^[A-Za-z0-9_-]{11}$/.test(track.videoId) &&
-        typeof track.title === "string"
-      );
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === null) return [{ ...SEED }];
+      const value = JSON.parse(raw);
+      return Array.isArray(value) ? value.filter((item) =>
+        item && typeof item.title === "string" && typeof item.videoId === "string" &&
+        /^[A-Za-z0-9_-]{11}$/.test(item.videoId)
+      ) : [{ ...SEED }];
     } catch (error) {
-      console.warn("Could not read the saved library:", error);
-      return [{ ...SEED_TRACK }];
+      console.warn("Could not read the local library:", error);
+      return [{ ...SEED }];
     }
   }
 
   function saveLibrary() {
     try {
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(tracks));
-      return true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
     } catch (error) {
-      console.error("Could not save the library:", error);
-      showMessage("The browser could not save this library. Check local storage permissions.", true);
-      return false;
+      console.error("Could not save the local library:", error);
+      showFormMessage("The browser could not save this library. Check local storage permissions.", true);
     }
   }
 
   function parseVideoId(value) {
     const input = value.trim();
     if (/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
-
     try {
       const url = new URL(input);
       const host = url.hostname.replace(/^www\\./, "").toLowerCase();
-
       if (host === "youtu.be") {
         const id = url.pathname.split("/").filter(Boolean)[0];
         return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
       }
-
-      if (host !== "youtube.com" && host !== "music.youtube.com" && !host.endsWith(".youtube.com")) return null;
-
-      const queryId = url.searchParams.get("v");
-      if (queryId && /^[A-Za-z0-9_-]{11}$/.test(queryId)) return queryId;
-
-      const path = url.pathname.split("/").filter(Boolean);
-      const marker = path.findIndex((part) => ["embed", "shorts", "live", "v"].includes(part));
-      const pathId = marker >= 0 ? path[marker + 1] : null;
-      return pathId && /^[A-Za-z0-9_-]{11}$/.test(pathId) ? pathId : null;
+      if (!host.endsWith("youtube.com")) return null;
+      const fromQuery = url.searchParams.get("v");
+      if (fromQuery && /^[A-Za-z0-9_-]{11}$/.test(fromQuery)) return fromQuery;
+      const parts = url.pathname.split("/").filter(Boolean);
+      const marker = parts.findIndex((part) => ["embed", "shorts", "live", "v"].includes(part));
+      const fromPath = marker >= 0 ? parts[marker + 1] : null;
+      return fromPath && /^[A-Za-z0-9_-]{11}$/.test(fromPath) ? fromPath : null;
     } catch {
       return null;
     }
   }
 
-  function showMessage(message, isError) {
+  function showFormMessage(message, isError) {
     ui.formMessage.textContent = message;
     ui.formMessage.classList.toggle("error", Boolean(isError));
   }
@@ -105,42 +81,58 @@
     ui.status.classList.toggle("error", state === "error");
   }
 
-  function currentTrack() {
-    return tracks.find((track) => track.id === selectedTrackId) || null;
+  function showNotice(title, message, retryable) {
+    ui.noticeTitle.textContent = title;
+    ui.noticeMessage.textContent = message;
+    ui.retry.hidden = !retryable;
+    ui.notice.hidden = false;
   }
 
-  function updateCurrentTrack() {
+  function hideNotice() {
+    ui.notice.hidden = true;
+  }
+
+  function clearTimers() {
+    if (apiTimer) clearTimeout(apiTimer);
+    if (readyTimer) clearTimeout(readyTimer);
+    apiTimer = null;
+    readyTimer = null;
+  }
+
+  function currentTrack() {
+    return tracks.find((track) => track.id === selectedId) || null;
+  }
+
+  function updateCurrent() {
     const track = currentTrack();
-    ui.currentTitle.textContent = track ? track.title : "Nothing selected";
-    ui.currentArtist.textContent = track ? (track.artist || "Artist not set") : "Choose a track from your library";
-    ui.openYouTube.href = track ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : "https://www.youtube.com/";
-    ui.openYouTube.hidden = !track;
+    ui.title.textContent = track ? track.title : "Nothing selected";
+    ui.artist.textContent = track ? (track.artist || "Artist not set") : "Choose a track from your library";
+    ui.open.href = track ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : "https://www.youtube.com/";
+    ui.open.hidden = !track;
     ui.previous.disabled = tracks.length < 2;
     ui.next.disabled = tracks.length < 2;
-    ui.playPause.disabled = !playerReady || !track;
+    ui.play.disabled = !playerReady || !track;
   }
 
   function renderLibrary() {
     const query = ui.search.value.trim().toLowerCase();
-    const filtered = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));
+    const visible = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));
+    ui.list.replaceChildren();
+    ui.count.textContent = String(tracks.length).padStart(2, "0");
+    ui.summary.textContent = tracks.length + (tracks.length === 1 ? " track in this browser" : " tracks in this browser");
 
-    ui.trackList.replaceChildren();
-    ui.trackCount.textContent = String(tracks.length).padStart(2, "0");
-    ui.librarySummary.textContent = tracks.length + (tracks.length === 1 ? " track in this browser" : " tracks in this browser");
-
-    if (!filtered.length) {
+    if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
       empty.textContent = tracks.length ? "No tracks match this search." : "Your library is empty. Add a YouTube link to start your collection.";
-      ui.trackList.append(empty);
+      ui.list.append(empty);
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    filtered.forEach((track) => {
+    visible.forEach((track) => {
       const row = document.createElement("div");
-      row.className = "track-row" + (track.id === selectedTrackId ? " active" : "");
-
+      row.className = "track-row" + (track.id === selectedId ? " active" : "");
       const index = document.createElement("span");
       index.className = "track-index";
       index.textContent = String(tracks.indexOf(track) + 1).padStart(2, "0");
@@ -155,10 +147,8 @@
       art.className = "track-art";
       art.setAttribute("aria-hidden", "true");
       art.textContent = "♫";
-
       const copy = document.createElement("span");
       copy.className = "track-copy";
-
       const title = document.createElement("strong");
       title.textContent = track.title;
       const artist = document.createElement("small");
@@ -173,209 +163,228 @@
       remove.title = "Remove " + track.title;
       remove.setAttribute("aria-label", "Remove " + track.title + " from library");
       remove.addEventListener("click", () => removeTrack(track.id));
-
       row.append(index, select, remove);
       fragment.append(row);
     });
-    ui.trackList.append(fragment);
+    ui.list.append(fragment);
   }
 
   function selectTrack(id) {
     const track = tracks.find((item) => item.id === id);
     if (!track) return;
-
-    selectedTrackId = track.id;
-    updateCurrentTrack();
+    selectedId = track.id;
+    updateCurrent();
     renderLibrary();
-
     if (playerReady && player) {
       player.loadVideoById(track.videoId);
       setStatus("Loading selected track");
-      ui.playerHelp.textContent = "If YouTube blocks embedding for this video, use Open on YouTube.";
+      ui.help.textContent = "If YouTube blocks embedding for this video, use Open on YouTube.";
     } else {
-      setStatus("Connect YouTube player to play");
-      ui.playerHelp.textContent = "Connect the player first, then select a track to start playback.";
+      setStatus("Connecting to YouTube");
+      ui.help.textContent = "The selected track will be ready when the YouTube player connects.";
     }
   }
 
   function removeTrack(id) {
     const index = tracks.findIndex((track) => track.id === id);
     if (index < 0) return;
-
-    const wasSelected = selectedTrackId === id;
+    const wasSelected = selectedId === id;
     tracks = tracks.filter((track) => track.id !== id);
-
     if (wasSelected) {
       const next = tracks[Math.min(index, tracks.length - 1)] || null;
-      selectedTrackId = next ? next.id : null;
+      selectedId = next ? next.id : null;
       if (playerReady && player) {
         if (next) player.cueVideoById(next.videoId);
         else player.stopVideo();
       }
     }
-
     saveLibrary();
-    updateCurrentTrack();
+    updateCurrent();
     renderLibrary();
   }
 
   function moveSelection(direction) {
     if (tracks.length < 2) return;
-    const index = tracks.findIndex((track) => track.id === selectedTrackId);
-    const nextIndex = (index + direction + tracks.length) % tracks.length;
-    selectTrack(tracks[nextIndex].id);
+    const index = tracks.findIndex((track) => track.id === selectedId);
+    selectTrack(tracks[(index + direction + tracks.length) % tracks.length].id);
   }
 
-  function explainPlayerError(code) {
-    const messages = {
-      2: "YouTube rejected this video ID (error 2).",
-      5: "The YouTube HTML5 player reported an error (error 5).",
-      100: "This video is unavailable, private, or removed (error 100).",
-      101: "The video owner does not allow playback on external sites (error 101).",
-      150: "The video owner does not allow playback on external sites (error 150).",
-      153: "YouTube did not receive an HTTP Referer (error 153). Check browser privacy settings or extensions that strip referrers."
+  function playerErrorMessage(code) {
+    const errors = {
+      2: "YouTube rejected the video ID.",
+      5: "The YouTube HTML5 player reported an error.",
+      100: "This video is unavailable, private, or removed.",
+      101: "The video owner does not allow playback on external sites.",
+      150: "The video owner does not allow playback on external sites.",
+      153: "YouTube did not receive an HTTP Referer. A browser privacy setting or extension may be stripping it."
     };
-    return messages[code] || "YouTube player error " + code + ".";
+    return errors[code] || "YouTube player error " + code + ".";
+  }
+
+  function handlePlayerError(event) {
+    const code = event.data;
+    const message = playerErrorMessage(code);
+    setStatus("Playback error " + code, "error");
+    ui.help.textContent = message + " You can still open the track directly on YouTube.";
+    showNotice("YouTube could not play this track", message + " Use Open on YouTube to check whether the video itself is available.", code === 5 || code === 153);
+    ui.play.textContent = "Play selected track";
+    if (readyTimer) clearTimeout(readyTimer);
+  }
+
+  function handlePlayerState(event) {
+    const state = window.YT.PlayerState;
+    if (event.data === state.PLAYING) {
+      setStatus("Playing on YouTube", "ready");
+      ui.play.textContent = "Pause";
+      hideNotice();
+    } else if (event.data === state.PAUSED || event.data === state.ENDED || event.data === state.CUED) {
+      setStatus(event.data === state.ENDED ? "Track ended" : "Ready to play", "ready");
+      ui.play.textContent = "Play selected track";
+    } else if (event.data === state.BUFFERING) {
+      setStatus("Buffering");
+    }
   }
 
   function createPlayer() {
     if (player || !window.YT || !window.YT.Player) return;
-
     const track = currentTrack();
     try {
       player = new window.YT.Player("youtube-player", {
         width: 640,
         height: 360,
         videoId: track ? track.videoId : undefined,
-        playerVars: {
-          controls: 1,
-          playsinline: 1,
-          rel: 0,
-          origin: window.location.origin
-        },
+        playerVars: { controls: 1, playsinline: 1, rel: 0, autoplay: 0, origin: window.location.origin },
         events: {
           onReady: () => {
             playerReady = true;
-            ui.loadPlayer.hidden = true;
-            updateCurrentTrack();
+            clearTimers();
+            updateCurrent();
             setStatus("YouTube player ready", "ready");
-            ui.playerHelp.textContent = "Select a track to start it. You can also use YouTube's controls inside the player.";
+            ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
+            hideNotice();
             const selected = currentTrack();
             if (selected) player.cueVideoById(selected.videoId);
           },
-          onStateChange: (event) => {
-            const states = window.YT.PlayerState;
-            if (event.data === states.PLAYING) {
-              setStatus("Playing on YouTube", "ready");
-              ui.playPause.textContent = "Pause";
-            } else if (event.data === states.PAUSED) {
-              setStatus("Paused");
-              ui.playPause.textContent = "Play selected track";
-            } else if (event.data === states.BUFFERING) {
-              setStatus("Buffering");
-            } else if (event.data === states.ENDED) {
-              setStatus("Track ended");
-              ui.playPause.textContent = "Play selected track";
-            } else if (event.data === states.CUED) {
-              setStatus("Ready to play", "ready");
-              ui.playPause.textContent = "Play selected track";
-            }
-          },
-          onError: (event) => {
-            setStatus("Playback error " + event.data, "error");
-            ui.playerHelp.textContent = explainPlayerError(event.data) + " You can still open the track directly on YouTube.";
-            ui.playPause.textContent = "Play selected track";
-          }
+          onStateChange: handlePlayerState,
+          onError: handlePlayerError
         }
       });
-
-      const iframe = player.getIframe && player.getIframe();
-      if (iframe) iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      readyTimer = window.setTimeout(() => {
+        if (!playerReady) {
+          setStatus("YouTube player did not respond", "error");
+          ui.help.textContent = "The player API loaded, but the embedded player did not become ready.";
+          showNotice("YouTube is not responding", "The embedded player did not become ready. Check YouTube availability, then retry.", true);
+        }
+      }, 20000);
     } catch (error) {
-      console.error("Could not create the YouTube player:", error);
+      console.error("Could not create YouTube player:", error);
+      player = null;
       setStatus("Could not create YouTube player", "error");
-      ui.playerHelp.textContent = "The YouTube API loaded but the player could not be created. Reload the page and try again.";
+      showNotice("Could not create YouTube player", "The YouTube API loaded, but the player could not be created. Retry the connection.", true);
     }
   }
 
-  function loadPlayerApi() {
-    if (player) return;
+  function onYouTubeIframeAPIReady() {
+    clearTimers();
+    apiScript = null;
+    createPlayer();
+  }
+
+  function loadYouTubePlayer() {
+    if (playerReady) return;
+    if (!navigator.onLine) {
+      setStatus("Offline", "error");
+      showNotice("No internet connection", "Your browser reports that it is offline. The player will retry automatically when the connection returns.", false);
+      return;
+    }
+
+    if (player) {
+      try { player.destroy(); } catch (error) { console.warn("Could not reset the YouTube player:", error); }
+      player = null;
+    }
+    playerReady = false;
+    updateCurrent();
 
     if (window.YT && window.YT.Player) {
       createPlayer();
       return;
     }
+    if (apiScript) return;
 
-    if (apiScript) {
-      setStatus("Loading YouTube player");
-      return;
-    }
-
-    setStatus("Loading YouTube player");
-    ui.playerHelp.textContent = "Waiting for the official YouTube player API.";
-
+    setStatus("Connecting to YouTube");
+    ui.help.textContent = "Loading the official YouTube player in the background.";
     apiScript = document.createElement("script");
-    apiScript.id = "youtube-iframe-api";
     apiScript.src = "https://www.youtube.com/iframe_api";
     apiScript.async = true;
     apiScript.onerror = () => {
-      setStatus("YouTube API could not be loaded", "error");
-      ui.playerHelp.textContent = "The browser could not load youtube.com/iframe_api. Check network access, DNS, tracking protection, or content-blocking extensions, then retry.";
       apiScript.remove();
       apiScript = null;
-      if (apiLoadTimeout) window.clearTimeout(apiLoadTimeout);
-      apiLoadTimeout = null;
+      clearTimers();
+      setStatus("Cannot reach YouTube", "error");
+      ui.help.textContent = "The browser could not load youtube.com/iframe_api. Check network access, DNS, browser protection or content-blocking extensions.";
+      showNotice("Cannot connect to YouTube", "The YouTube player API could not be downloaded. Check your connection or content blockers, then retry.", true);
     };
     document.head.append(apiScript);
 
-    apiLoadTimeout = window.setTimeout(() => {
-      if (!player && !(window.YT && window.YT.Player)) {
-        setStatus("YouTube API timed out", "error");
-        ui.playerHelp.textContent = "The YouTube player API did not initialise. Check network access or content blockers, then retry.";
+    apiTimer = window.setTimeout(() => {
+      if (!window.YT || !window.YT.Player) {
         if (apiScript) apiScript.remove();
         apiScript = null;
+        clearTimers();
+        setStatus("YouTube connection timed out", "error");
+        ui.help.textContent = "The YouTube player API did not load within 15 seconds.";
+        showNotice("YouTube is not responding", "The player API did not load. Check whether YouTube is reachable from this browser, then retry.", true);
       }
     }, 15000);
   }
 
-  ui.loadPlayer.addEventListener("click", loadPlayerApi);
-  ui.playPause.addEventListener("click", () => {
-    if (!playerReady || !player) return;
-    const currentlyPlaying = player.getPlayerState() === window.YT.PlayerState.PLAYING;
-    if (currentlyPlaying) {
-      player.pauseVideo();
-    } else {
-      player.playVideo();
+  function retryConnection() {
+    hideNotice();
+    if (player) {
+      try { player.destroy(); } catch (error) { console.warn("Could not reset the player:", error); }
+      player = null;
     }
+    playerReady = false;
+    if (apiScript) {
+      apiScript.remove();
+      apiScript = null;
+    }
+    clearTimers();
+    loadYouTubePlayer();
+  }
+
+  ui.play.addEventListener("click", () => {
+    if (!playerReady || !player) return;
+    if (player.getPlayerState() === window.YT.PlayerState.PLAYING) player.pauseVideo();
+    else player.playVideo();
   });
+  ui.retry.addEventListener("click", retryConnection);
+  ui.dismiss.addEventListener("click", hideNotice);
   ui.search.addEventListener("input", renderLibrary);
   ui.previous.addEventListener("click", () => moveSelection(-1));
   ui.next.addEventListener("click", () => moveSelection(1));
 
   ui.form.addEventListener("submit", (event) => {
     event.preventDefault();
-
-    const videoId = parseVideoId(ui.videoUrl.value);
+    const videoId = parseVideoId(ui.url.value);
     if (!videoId) {
-      showMessage("Enter a valid YouTube / YouTube Music URL, youtu.be URL, or 11-character video ID.", true);
-      ui.videoUrl.focus();
+      showFormMessage("Enter a valid YouTube / YouTube Music URL, youtu.be URL, or 11-character video ID.", true);
+      ui.url.focus();
       return;
     }
-
     const track = {
       id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "track-" + Date.now(),
-      videoId: videoId,
-      title: ui.title.value.trim() || "YouTube track " + (tracks.length + 1),
-      artist: ui.artist.value.trim(),
+      videoId,
+      title: ui.inputTitle.value.trim() || "YouTube track " + (tracks.length + 1),
+      artist: ui.inputArtist.value.trim(),
       addedAt: new Date().toISOString()
     };
-
     tracks.unshift(track);
-    selectedTrackId = track.id;
+    selectedId = track.id;
     saveLibrary();
     ui.form.reset();
-    showMessage("Added to your local library.", false);
-    updateCurrentTrack();
+    showFormMessage("Added to your local library.", false);
+    updateCurrent();
     renderLibrary();
     if (playerReady && player) player.cueVideoById(track.videoId);
   });
@@ -387,13 +396,25 @@
     }
   });
 
-  updateCurrentTrack();
+  window.addEventListener("offline", () => {
+    setStatus("Offline", "error");
+    showNotice("No internet connection", "Your browser reports that it is offline. The player will retry automatically when the connection returns.", false);
+  });
+
+  window.addEventListener("online", () => {
+    if (playerReady) {
+      hideNotice();
+      setStatus("YouTube player ready", "ready");
+    } else {
+      showNotice("Connection restored", "Reconnecting to YouTube…", false);
+      retryConnection();
+    }
+  });
+
+  window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+  updateCurrent();
   renderLibrary();
 
-  window.onYouTubeIframeAPIReady = () => {
-    if (apiLoadTimeout) window.clearTimeout(apiLoadTimeout);
-    apiLoadTimeout = null;
-    apiScript = null;
-    createPlayer();
-  };
+  // Connect in the background; do not start audio automatically.
+  loadYouTubePlayer();
 })();
