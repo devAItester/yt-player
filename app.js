@@ -58,7 +58,7 @@
         const id = url.pathname.split("/").filter(Boolean)[0];
         return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
       }
-      if (!host.endsWith("youtube.com")) return null;
+      if (host !== "youtube.com" && host !== "music.youtube.com" && !host.endsWith(".youtube.com")) return null;
       const fromQuery = url.searchParams.get("v");
       if (fromQuery && /^[A-Za-z0-9_-]{11}$/.test(fromQuery)) return fromQuery;
       const parts = url.pathname.split("/").filter(Boolean);
