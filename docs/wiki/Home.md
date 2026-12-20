@@ -1,6 +1,6 @@
 # yt-player
 
-> Draft for the repository Wiki. The Wiki repository has not yet been initialised through GitHub, so this copy remains in the source repository until a Wiki page can be created.
+> Source-repository mirror only. The live GitHub Wiki is canonical; read its Home page first before project work.
 
 A personal music catalogue with a custom browsing interface and playback through the official YouTube embedded player.
 
@@ -21,6 +21,10 @@ A personal music catalogue with a custom browsing interface and playback through
 - Track information is entered by the user; YouTube Data API search is not implemented.
 - YouTube determines playback quality, ads, embedding availability, and regional availability.
 - This project does not extract or host audio streams.
+
+## Album catalogue workflow
+
+Before adding or completing album tracks, read [Album Track Verification](Album-Track-Verification.md). The procedure requires checking the live Wiki first, establishing the album tracklist from authoritative sources, matching every recording through YouTube Music and YouTube, and storing only verified YouTube video IDs. Unresolved tracks remain metadata/search entries; IDs must never be guessed.
 
 ## Links
 
