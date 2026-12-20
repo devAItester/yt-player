@@ -12,8 +12,8 @@
       sourceUrl: "https://www.curb.com/store/albums/10395/",
       tracks: [
         ["Noah", "0-hIsWQWyWY"], ["These Bones", "-f8frpwK238"],
-        ["Come On In This House"], ["There Must Be a City"],
-        ["Get Away Jordan"], ["I Couldn't Hear Nobody Pray"],
+        ["Come On In This House"], ["There Must Be a City", "ZEqFJDfI_5Q"],
+        ["Get Away Jordan"], ["I Couldn't Hear Nobody Pray", "vjQOwb_ez0Q"],
         ["That Day Is Done"], ["Help for the Needy (Today)"],
         ["Shadrack"], ["Four and Twenty Elders"],
         ["Amazing Grace / The Prodigal Son / I Believe I'll Go Back Home"]
