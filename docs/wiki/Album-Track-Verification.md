@@ -42,3 +42,19 @@ Only verified IDs may be stored in `ALBUMS`. If no reliable match exists, leave 
 For each album, retain the authoritative album/tracklist source. For matched tracks, retain enough source information to audit the match (YouTube URL, video ID, channel/source, and album metadata evidence). Explicitly mark unresolved tracks; never fill gaps with guessed IDs.
 
 After changing JavaScript, run `node --check app.js`. Review the diff and update `CHANGELOG.md` for user-visible changes. Do not claim runtime playback or deployment was tested unless it was actually verified.
+
+
+## Verified matches currently entered in the site
+
+For *The Fairfield Four — I Couldn't Hear Nobody Pray* (1997), the following exact album recordings were matched to YouTube auto-generated releases credited to Curb Records:
+
+| Track | YouTube video ID | Verification evidence |
+|---|---|---|
+| Noah | `0-hIsWQWyWY` | Curb Records attribution; album and 1997 ℗ metadata. |
+| These Bones | `-f8frpwK238` | Curb Records attribution; album and 1997 ℗ metadata. |
+| There Must Be a City | `ZEqFJDfI_5Q` | The Fairfield Four - Topic; Curb Records attribution; album and 1997 ℗ metadata. |
+| I Couldn't Hear Nobody Pray | `vjQOwb_ez0Q` | Curb Records attribution; album and 1997 ℗ metadata. |
+
+Primary album tracklist: https://www.curb.com/store/albums/10395/ . YouTube recording pages: https://www.youtube.com/watch?v=0-hIsWQWyWY , https://www.youtube.com/watch?v=-f8frpwK238 , https://www.youtube.com/watch?v=ZEqFJDfI_5Q , https://www.youtube.com/watch?v=vjQOwb_ez0Q .
+
+The remaining tracks in this album and all tracks in *New Dawn* remain unresolved until an exact recording can be verified against the album/release metadata. Do not treat search-result title matches or unofficial reuploads as confirmed IDs.
