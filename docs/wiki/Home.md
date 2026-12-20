@@ -18,7 +18,7 @@ A personal music catalogue with a custom browsing interface and playback through
 ## Current limits
 
 - Saved tracks and interface state (selected item, expanded album cards, search query, and scroll position) are stored in local storage and are not synchronised across browsers or devices.
-- The last selected track or album position is restored after reload. Restoring a playlist queues it without automatically starting audio.
+- The last selected track or album position and the timestamp within that track are restored after reload. Playback position is saved periodically and on pause/page hide. Restoring a video or playlist queues it and seeks to the saved timestamp without automatically starting audio.
 - Track information is entered by the user; YouTube Data API search is not implemented.
 - YouTube determines playback quality, ads, embedding availability, and regional availability.
 - This project does not extract or host audio streams.
