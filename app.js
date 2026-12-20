@@ -689,6 +689,8 @@
     scrollSaveTimer = window.setTimeout(saveUiState, 180);
   }, { passive: true });
 
+  window.addEventListener("pagehide", saveUiState);
+
   window.addEventListener("offline", () => {
     setStatus("Offline", "error");
     showNotice("No internet connection", "Your browser reports that it is offline. The player will retry automatically when the connection returns.", false);
