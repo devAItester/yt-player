@@ -86,3 +86,10 @@ All notable project changes are recorded here.
 ### Added
 - Added verified Curb Records / YouTube Topic video IDs for *There Must Be a City* and *I Couldn't Hear Nobody Pray* by The Fairfield Four.
 - Kept all other unmatched album tracks non-playable rather than assigning unverified IDs.
+
+
+## 0.2.4 — 2026-12-21
+
+### Changed
+- Added the user's confirmed YouTube Music album page for *The Fairfield Four — I Couldn't Hear Nobody Pray*.
+- Album cards now show the complete ordered tracklist as one album and link directly to the full YouTube Music release; they no longer imply that individual tracks must each have a separately verified video ID.
