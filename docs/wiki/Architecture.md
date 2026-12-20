@@ -48,3 +48,8 @@ navigator.onLine is only a browser network hint; it does not prove that YouTube 
 ## Retry feedback
 
 When a user presses Retry, the connection notice remains visible. The Retry button is disabled and shows a spinner with "Connecting…". The notice text advances through network check, IFrame API download, and embedded-player initialisation. On success the notice disappears; on failure the error message and Retry action return. The loader is part of the notice in normal document flow and never covers the YouTube iframe.
+
+
+## Album catalogue
+
+Album records are bundled catalogue metadata and are rendered separately from the user's saved individual tracks. Each album has an ID, title, artist, year, source URL, and ordered track list. A track's YouTube video ID is optional: only verified IDs receive a direct YouTube link. Album metadata does not get flattened into the personal track queue, and the existing localStorage track schema remains unchanged.

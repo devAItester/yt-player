@@ -50,3 +50,15 @@ All notable project changes are recorded here.
 - Initial YouTube API loading now reports the same staged progress as a manual Retry.
 - The loading notice cannot be dismissed mid-connection; Retry and Dismiss return when the attempt finishes or fails.
 - The notice's accessible busy state stays synchronised with connection progress.
+
+
+## 0.2.0 — 2026-12-20
+
+### Added
+- Added first-class album entries to the library, separate from individually saved tracks.
+- Added two album records with verified tracklists: The Fairfield Four — *I Couldn't Hear Nobody Pray* and Dominic Miller & Neil Stacey — *New Dawn*.
+- Album cards expand to show track order and link to the album's reference page. The supplied YouTube link is attached to *These Bones*; tracks without a verified YouTube video link are shown as metadata only.
+
+### Changed
+- Library summary now reports album and saved-track counts separately.
+- Existing user-saved tracks and their localStorage format are preserved.

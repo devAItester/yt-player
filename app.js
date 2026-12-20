@@ -3,11 +3,40 @@
 
   const STORAGE_KEY = "yt-player-library-v1";
   const SEED = { id: "seed-i-have-a-dream", videoId: "LxBbX9IdA2Y", title: "I Have A Dream", artist: "" };
+  const ALBUMS = [
+    {
+      id: "fairfield-four-i-couldnt-hear-nobody-pray",
+      title: "I Couldn't Hear Nobody Pray",
+      artist: "The Fairfield Four",
+      year: 1997,
+      sourceUrl: "https://www.curb.com/store/albums/10395/",
+      tracks: [
+        ["Noah", "0-hIsWQWyWY"], ["These Bones", "-f8frpwK238"],
+        ["Come On In This House"], ["There Must Be a City"],
+        ["Get Away Jordan"], ["I Couldn't Hear Nobody Pray"],
+        ["That Day Is Done"], ["Help for the Needy (Today)"],
+        ["Shadrack"], ["Four and Twenty Elders"],
+        ["Amazing Grace / The Prodigal Son / I Believe I'll Go Back Home"]
+      ]
+    },
+    {
+      id: "dominic-miller-neil-stacey-new-dawn",
+      title: "New Dawn",
+      artist: "Dominic Miller & Neil Stacey",
+      year: 2001,
+      sourceUrl: "https://open.spotify.com/album/2JgdFqCjh2yCbIxTSK5Mq8",
+      tracks: [
+        ["New Dawn"], ["La Belle Dame Sans Regrets"], ["El Fado"], ["La Boca"],
+        ["Dylan"], ["David"], ["Rush Hour"], ["Promise"],
+        ["Shape of My Heart"], ["Another Day"], ["Eclipse"], ["Friends"]
+      ]
+    }
+  ];
   const el = (selector) => document.querySelector(selector);
   const ui = {
     status: el("#player-status"), title: el("#current-title"), artist: el("#current-artist"),
     open: el("#open-youtube"), list: el("#track-list"), count: el("#track-count"),
-    summary: el("#library-summary"), search: el("#library-search"), form: el("#add-track-form"),
+    summary: el("#library-summary"), search: el("#library-search"), albums: el("#album-list"), albumCount: el("#album-count"), form: el("#add-track-form"),
     url: el("#video-url"), inputTitle: el("#track-title"), inputArtist: el("#track-artist"),
     formMessage: el("#form-message"), play: el("#play-pause"), help: el("#player-help"),
     previous: el("#previous-track"), next: el("#next-track"),
@@ -133,12 +162,76 @@
     ui.play.disabled = !playerReady || !track;
   }
 
+  function renderAlbums(query) {
+    const visible = ALBUMS.filter((album) =>
+      (album.title + " " + album.artist + " " + album.tracks.map((track) => track[0]).join(" ")).toLowerCase().includes(query)
+    );
+    ui.albums.replaceChildren();
+    ui.albumCount.textContent = String(ALBUMS.length).padStart(2, "0");
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No albums match this search.";
+      ui.albums.append(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    visible.forEach((album) => {
+      const card = document.createElement("details");
+      card.className = "album-card";
+      const summary = document.createElement("summary");
+      const cover = document.createElement("span");
+      cover.className = "album-cover";
+      cover.setAttribute("aria-hidden", "true");
+      cover.textContent = "♫";
+      const meta = document.createElement("span");
+      meta.className = "album-meta";
+      const title = document.createElement("strong");
+      title.textContent = album.title;
+      const artist = document.createElement("small");
+      artist.textContent = album.artist + " · " + album.year + " · " + album.tracks.length + " tracks";
+      meta.append(title, artist);
+      const arrow = document.createElement("span");
+      arrow.className = "album-chevron";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "⌄";
+      summary.append(cover, meta, arrow);
+      const list = document.createElement("ol");
+      list.className = "album-tracklist";
+      album.tracks.forEach(([trackTitle, videoId]) => {
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = trackTitle;
+        item.append(label);
+        if (videoId) {
+          const link = document.createElement("a");
+          link.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "YouTube ↗";
+          link.setAttribute("aria-label", "Open " + trackTitle + " on YouTube");
+          item.append(link);
+        }
+        list.append(item);
+      });
+      const source = document.createElement("a");
+      source.className = "album-source";
+      source.href = album.sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = "Album details ↗";
+      card.append(summary, list, source);
+      fragment.append(card);
+    });
+    ui.albums.append(fragment);
+  }
+
   function renderLibrary() {
     const query = ui.search.value.trim().toLowerCase();
-    const visible = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));
+    const visible = tracks.filter((track) => (track.title + " " + track.artist).toLowerCase().includes(query));\n    renderAlbums(query);
     ui.list.replaceChildren();
     ui.count.textContent = String(tracks.length).padStart(2, "0");
-    ui.summary.textContent = tracks.length + (tracks.length === 1 ? " track in this browser" : " tracks in this browser");
+    ui.summary.textContent = ALBUMS.length + (ALBUMS.length === 1 ? " album" : " albums") + " · " + tracks.length + (tracks.length === 1 ? " saved track" : " saved tracks");
 
     if (!visible.length) {
       const empty = document.createElement("p");

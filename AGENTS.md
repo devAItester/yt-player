@@ -46,3 +46,10 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Show an animated spinner and the message "Checking YouTube availability…" immediately while the first background connection is in progress.
 - Update the notice as the API downloads and the embedded player initialises.
 - Hide the loading indicator on success; on failure, restore Retry and Dismiss according to whether retry is useful.
+
+
+## Album catalogue
+- Albums are first-class catalogue records, not flattened into the individual saved-track queue.
+- Keep album metadata and ordered tracklists separate from the user's manually saved YouTube tracks.
+- A track may have no verified YouTube video ID; never invent IDs or make metadata-only tracks appear playable.
+- Album cards may link to authoritative album pages. Keep playback through the official YouTube embedded player only.

@@ -91,6 +91,11 @@
             <span class="music-mark" aria-hidden="true">♫</span>
           </div>
           <label class="search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search your library…" autocomplete="off"><kbd>/</kbd></label>
+          <section class="album-collection" aria-labelledby="albums-heading">
+            <div class="collection-subheading"><h3 id="albums-heading">Albums <span id="album-count" class="count">02</span></h3></div>
+            <div id="album-list" class="album-list" aria-live="polite"></div>
+          </section>
+          <div class="collection-subheading tracks-subheading"><h3>Tracks</h3></div>
           <div id="track-list" class="track-list" aria-live="polite"></div>
           <div class="library-footer"><span id="library-summary">1 track in this browser</span><span>LOCAL LIBRARY</span></div>
           <p class="storage-note">Your saved links and labels stay in this browser. They are not synced between devices.</p>

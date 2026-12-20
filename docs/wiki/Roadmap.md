@@ -18,7 +18,7 @@
 - [ ] Edit title and artist after adding a track.
 - [ ] User-created playlists and playlist ordering.
 - [ ] Import/export library as JSON.
-- [ ] Optional artwork and metadata entry.
+- [x] First-class album cards with ordered tracklists and source links.\n- [ ] Optional album artwork and richer metadata entry.
 - [ ] Better queue navigation and track details.
 
 ## Phase 3 — Optional YouTube metadata

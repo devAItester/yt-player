@@ -144,3 +144,27 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .queue-controls { gap: 8px; }
   .play-button { min-width: 142px; padding: 0 11px; }
 }
+
+
+/* Album catalogue */
+.album-collection { margin-top: 18px; }
+.collection-subheading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px; }
+.collection-subheading h3 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
+.album-list { display: grid; gap: 8px; }
+.album-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: rgba(12, 14, 20, .28); }
+.album-card > summary { display: flex; align-items: center; gap: 11px; min-height: 67px; padding: 9px; cursor: pointer; list-style: none; }
+.album-card > summary::-webkit-details-marker { display: none; }
+.album-cover { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border-radius: 8px; background: linear-gradient(145deg, #414b59, #252b36 60%, #596342); color: var(--accent); font-size: 21px; }
+.album-meta { min-width: 0; display: grid; gap: 5px; }
+.album-meta strong { overflow: hidden; color: var(--text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.album-meta small { color: var(--muted); font-size: 10px; }
+.album-chevron { margin-left: auto; color: var(--muted); transition: transform .15s ease; }
+.album-card[open] .album-chevron { transform: rotate(180deg); }
+.album-tracklist { display: grid; gap: 0; margin: 0; padding: 2px 12px 7px 39px; color: var(--muted); font-size: 10px; }
+.album-tracklist li { padding: 7px 0 7px 3px; border-top: 1px solid rgba(235,239,248,.045); }
+.album-tracklist li::marker { color: var(--subtle); font-variant-numeric: tabular-nums; }
+.album-tracklist li span { display: inline; }
+.album-tracklist a, .album-source { color: var(--accent); font-size: 9px; text-decoration: none; white-space: nowrap; }
+.album-tracklist a { float: right; margin-left: 8px; }
+.album-source { display: inline-block; margin: 3px 12px 12px 51px; }
+.tracks-subheading { margin-top: 20px; }
