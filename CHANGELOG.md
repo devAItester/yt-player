@@ -79,3 +79,10 @@ All notable project changes are recorded here.
 - Defined a repeatable album-track matching workflow using authoritative album sources, YouTube Music discovery, and verification against official YouTube/Topic recordings.
 - Required evidence for each stored video ID and explicit unresolved status instead of guessed IDs.
 - Kept `docs/wiki/` clearly identified as source mirrors/drafts, not a substitute for the live Wiki.
+
+
+## 0.2.3 — 2026-12-21
+
+### Added
+- Added verified Curb Records / YouTube Topic video IDs for *There Must Be a City* and *I Couldn't Hear Nobody Pray* by The Fairfield Four.
+- Kept all other unmatched album tracks non-playable rather than assigning unverified IDs.
