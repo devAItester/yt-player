@@ -70,3 +70,12 @@ All notable project changes are recorded here.
 - Album tracks with verified YouTube video IDs are now selectable and play in the embedded YouTube player.
 - Album tracks without a verified video ID are offered as YouTube search links instead of inert text.
 - Selecting an album track updates Now Playing without adding it to the personal saved-track queue.
+
+
+## 0.2.2 — 2026-12-20
+
+### Documentation
+- Made the live GitHub Wiki Home the mandatory starting point for project work.
+- Defined a repeatable album-track matching workflow using authoritative album sources, YouTube Music discovery, and verification against official YouTube/Topic recordings.
+- Required evidence for each stored video ID and explicit unresolved status instead of guessed IDs.
+- Kept `docs/wiki/` clearly identified as source mirrors/drafts, not a substitute for the live Wiki.
