@@ -42,3 +42,10 @@ All notable project changes are recorded here.
 - Retry now remains visible while reconnecting and switches to a disabled Connecting… state with an animated spinner.
 - Connection notification reports the current stage: network check, YouTube API loading, and embedded player initialisation.
 - Retry returns to its normal state when the player becomes ready or a failure is reported.
+
+## 0.1.4 — 2026-12-20
+
+### Changed
+- The connection notice and animated loader are visible immediately on page open, before the deferred app script starts.
+- Initial YouTube API loading now reports the same staged progress as a manual Retry.
+- The loading notice cannot be dismissed mid-connection; Retry and Dismiss return when the attempt finishes or fails.

@@ -12,7 +12,7 @@ A personal music catalogue with a custom browsing interface and playback through
 - Browser-local library with search and remove.
 - The official YouTube IFrame Player API loads automatically in the background when the page opens.
 - Loading the player does not start audio. The user must select a track or press Play.
-- A dismissible connection notice appears if the browser is offline, the API cannot load, or the embedded player does not become ready. The notice offers Retry where retry can help.
+- A connection notice with an animated loader appears immediately on page open while YouTube availability is checked. It reports loading progress, then offers Retry when the connection fails.
 - The notice stays in normal document flow and never covers the YouTube player.
 
 ## Current limits

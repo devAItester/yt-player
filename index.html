@@ -17,9 +17,9 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="yt-player home"><span class="brand-mark">yt<span>.</span></span><span class="brand-caption">PERSONAL MUSIC SHELF</span></a>
       <a class="external-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Music ↗</a>
-    </header><aside id="connection-notice" class="connection-notice" role="alert" aria-live="assertive" hidden>
-      <div class="notice-copy"><strong id="connection-title">YouTube is unavailable</strong><p id="connection-message">The player could not connect to YouTube.</p></div>
-      <div class="notice-actions"><button id="retry-connection" class="button button-accent" type="button" aria-busy="false">Retry</button><button id="dismiss-notice" class="button button-quiet" type="button">Dismiss</button></div>
+    </header><aside id="connection-notice" class="connection-notice is-loading" role="alert" aria-live="assertive" aria-busy="true">
+      <div class="notice-copy"><strong><span class="connection-spinner" aria-hidden="true"></span><span id="connection-title">Checking YouTube availability…</span></strong><p id="connection-message">Checking network access and loading the official YouTube player API…</p></div>
+      <div class="notice-actions"><button id="retry-connection" class="button button-accent" type="button" disabled aria-busy="true">Connecting…</button><button id="dismiss-notice" class="button button-quiet" type="button" hidden>Dismiss</button></div>
     </aside>
 
     <main>
@@ -34,12 +34,12 @@
           <section class="card player-card" aria-labelledby="player-heading">
             <div class="section-heading">
               <div><p class="eyebrow">LISTENING ROOM</p><h2 id="player-heading">Now playing</h2></div>
-              <span class="status" id="player-status" role="status">Connecting</span>
+              <span class="status" id="player-status" role="status">Checking YouTube</span>
             </div>
 
             <div class="player-frame">
               <div id="youtube-player" class="youtube-player">
-                <div class="player-placeholder"><span class="play-symbol">▶</span><strong>Your listening room</strong><span>Connecting to YouTube…</span><small>Playback will only start after you choose a track.</small></div>
+                <div class="player-placeholder"><span class="play-symbol">▶</span><strong>Your listening room</strong><span>Checking YouTube availability…</span><small>Playback will only start after you choose a track.</small></div>
               </div>
             </div>
 

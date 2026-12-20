@@ -25,29 +25,37 @@
 }
 
 
-/* Visible progress state while retrying the YouTube connection. */
-.connection-notice .button.is-loading {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-width: 126px;
-  cursor: wait;
-  opacity: .9;
+/* The initial connection state is visible immediately on page load. */
+.connection-notice.is-loading {
+  border-color: rgba(200, 241, 105, .28);
+  background: rgba(200, 241, 105, .045);
 }
-.connection-notice .button.is-loading::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  flex: 0 0 12px;
+.connection-notice.is-loading .notice-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+}
+.connection-spinner {
+  display: none;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
+}
+.connection-notice.is-loading .connection-spinner {
+  display: inline-block;
   animation: connection-spin .75s linear infinite;
+}
+.connection-notice.is-loading .button:disabled {
+  cursor: wait;
+  opacity: .82;
 }
 @keyframes connection-spin {
   to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .connection-notice .button.is-loading::before { animation-duration: 2.5s; }
+  .connection-notice.is-loading .connection-spinner { animation-duration: 2.5s; }
 }

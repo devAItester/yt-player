@@ -24,14 +24,15 @@ GitHub Pages serves the files directly. There is no application backend, databas
 
 ## Player lifecycle
 
-1. On page load, the app checks navigator.onLine.
-2. If offline, it shows a connection notice and waits for the browser online event.
-3. If online, the app downloads https://www.youtube.com/iframe_api asynchronously.
-4. The global onYouTubeIframeAPIReady callback creates YT.Player.
-5. The onReady event marks the player ready and cues the selected video.
-6. Audio does not start until a user selects a track or presses Play.
-7. API download failures, timeouts, iframe readiness failures, and YouTube player errors are surfaced in a dismissible in-flow notice.
-8. The online event retries connection when the player is not ready.
+1. The HTML immediately displays an in-flow connection notice with a spinner and "Checking YouTube availability…" before the deferred app script runs.
+2. The app checks navigator.onLine.
+3. If offline, it changes the notice to an offline error and waits for the browser online event.
+4. If online, the app downloads https://www.youtube.com/iframe_api asynchronously.
+5. The global onYouTubeIframeAPIReady callback creates YT.Player.
+6. The onReady event marks the player ready and cues the selected video.
+7. Audio does not start until a user selects a track or presses Play.
+8. API download failures, timeouts, iframe readiness failures, and YouTube player errors are surfaced in a dismissible in-flow notice.
+9. The online event retries connection when the player is not ready.
 
 ## Connection detection limits
 

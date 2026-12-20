@@ -26,7 +26,8 @@ Open http://localhost:8000.
 - The YouTube IFrame API loads automatically after page load.
 - The page does not autoplay audio.
 - Selecting a track or pressing Play is a user action that may start playback.
-- If the player cannot connect, the connection banner appears with Retry where appropriate.
+- A connection banner with an animated loader is visible immediately on page open, before a connection failure occurs.
+- The banner reports API loading and player initialisation; on failure it offers Retry where appropriate.
 - The banner must not overlay the YouTube player.
 
 ## Validation
@@ -48,3 +49,8 @@ Open http://localhost:8000.
 - When the player becomes ready, the notice disappears and the Play button becomes enabled.
 - When retry fails, the Retry button is restored with the failure explanation.
 - Verify reduced-motion preference is respected.
+
+## Initial connection loader validation
+- Reload the page with YouTube reachable: the banner must appear immediately with "Checking YouTube availability…" and an animated spinner, then disappear once the player is ready.
+- Block YouTube access or load the page offline: the initial loader must be visible without waiting for a timeout; it must then change to a clear error with Retry where appropriate.
+- Verify that the loader is visible before deferred app.js executes and that it never overlays the YouTube player.

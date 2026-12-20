@@ -40,3 +40,9 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Communicate the current stage in the notice: checking network, downloading the YouTube IFrame API, or waiting for the embedded player to initialise.
 - Restore the Retry button when the player is ready or a retryable error occurs.
 - Respect prefers-reduced-motion for the spinner.
+
+## Initial connection feedback
+- Render the YouTube connection notice as visible in the initial HTML; do not wait for a JavaScript error or manual Retry to reveal it.
+- Show an animated spinner and the message "Checking YouTube availability…" immediately while the first background connection is in progress.
+- Update the notice as the API downloads and the embedded player initialises.
+- Hide the loading indicator on success; on failure, restore Retry and Dismiss according to whether retry is useful.

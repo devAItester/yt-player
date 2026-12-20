@@ -23,7 +23,7 @@
   let apiScript = null;
   let apiTimer = null;
   let readyTimer = null;
-  let retryLoading = false;
+  let retryLoading = true;
 
   function readLibrary() {
     try {
@@ -84,10 +84,11 @@
 
   function setRetryLoading(loading) {
     retryLoading = loading;
+    ui.notice.classList.toggle("is-loading", loading);
     ui.retry.disabled = loading;
-    ui.retry.classList.toggle("is-loading", loading);
     ui.retry.setAttribute("aria-busy", String(loading));
     ui.retry.textContent = loading ? "Connecting…" : "Retry";
+    ui.dismiss.hidden = loading;
   }
 
   function updateNoticeProgress(title, message) {
