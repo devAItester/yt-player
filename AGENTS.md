@@ -59,3 +59,19 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Tracks with verified YouTube video IDs must be clickable and load in the embedded player.
 - Tracks without verified IDs must link to a YouTube search instead of appearing as playable controls.
 - Album-track selection updates Now Playing without adding the album track to the personal saved-track queue.
+
+## Documentation and project context
+- The live GitHub Wiki is the canonical project documentation. Start every project task by opening its Home page and following relevant links before inspecting or changing implementation.
+- Treat the live Wiki as authoritative over stale assumptions or old notes in chat. Reuse album and track names already documented; never ask the user to repeat them.
+- Do not assume the Wiki is unavailable because a repository-file connector cannot read the separate `.wiki.git` repository. If the live Wiki cannot be opened in the current environment, state that specific access limitation; do not claim it is uninitialized or substitute stale draft notes.
+- Keep `AGENTS.md` as agent rules and `CHANGELOG.md` as release history. Files under `docs/wiki/` are source mirrors/drafts, not a substitute for reading the live Wiki.
+
+## Album track discovery and verification workflow
+1. Read the live Wiki Home first, then follow its album/catalogue links and use its current instructions as project context.
+2. Establish the authoritative album identity and ordered tracklist. Prefer the artist's official discography, record label, publisher, or official album page. Use YouTube Music album listings as a primary discovery and cross-check source for track-level YouTube matches.
+3. For every track, search YouTube Music and YouTube using the exact artist, track title, and album. Prefer official artist channels, record labels, and YouTube Topic releases.
+4. Verify each candidate against the track title, performing artist, and album/release metadata. A matching title alone is insufficient. Reject covers, live versions, remixes, unrelated artists, and ambiguous matches unless that version is explicitly the album recording.
+5. Extract the 11-character video ID only from the verified YouTube watch/share URL. A YouTube Music URL alone is not a verified IFrame Player API video ID.
+6. Add only verified IDs to the album catalogue. Never invent, infer, or guess IDs. If no reliable match is found, leave the ID absent and present the track as unresolved metadata/search, not as playable.
+7. Preserve album track order. Keep album records separate from the user's saved-track queue and do not change its localStorage schema.
+8. Record authoritative album sources and per-track match evidence in the Wiki so future catalogue changes are auditable. Mark unresolved matches explicitly.
