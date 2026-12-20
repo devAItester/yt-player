@@ -22,16 +22,12 @@
       ]
     },
     {
-      id: "dominic-miller-neil-stacey-new-dawn",
-      title: "New Dawn",
-      artist: "Dominic Miller & Neil Stacey",
-      year: 2002,
-      sourceUrl: "https://dominicmiller.com/discography/",
-      tracks: [
-        ["New Dawn"], ["La Belle Dame Sans Regrets"], ["El Fado"], ["La Boca"],
-        ["Dylan"], ["David"], ["Rush Hour"], ["Promise"],
-        ["Shape of My Heart"], ["Another Day"], ["Eclipse"], ["Friends"]
-      ]
+      id: "youtube-music-album-2",
+      title: "YouTube Music album",
+      artist: "Album details unavailable",
+      youtubeMusicUrl: "https://music.youtube.com/playlist?list=OLAK5uy_kW5tkYBU6bvKD3aVynxiD9yl6js3YgBGc",
+      youtubeMusicPlaylistId: "OLAK5uy_kW5tkYBU6bvKD3aVynxiD9yl6js3YgBGc",
+      tracks: []
     }
   ];
   const el = (selector) => document.querySelector(selector);
@@ -180,9 +176,12 @@
       return;
     }
     const fragment = document.createDocumentFragment();
+    const previouslyOpen = new Set(Array.from(ui.albums.querySelectorAll("details[open]")).map((card) => card.dataset.albumId));
     visible.forEach((album) => {
       const card = document.createElement("details");
       card.className = "album-card";
+      card.dataset.albumId = album.id;
+      card.open = previouslyOpen.has(album.id);
       const summary = document.createElement("summary");
       const cover = document.createElement("span");
       cover.className = "album-cover";
@@ -217,6 +216,16 @@
         }
         list.append(item);
       });
+      if (album.youtubeMusicPlaylistId && album.tracks.length === 0) {
+        const item = document.createElement("li");
+        const playAlbum = document.createElement("button");
+        playAlbum.className = "album-track-play";
+        playAlbum.type = "button";
+        playAlbum.textContent = "Play full album";
+        playAlbum.addEventListener("click", () => selectAlbumPlaylist(album));
+        item.append(playAlbum);
+        list.append(item);
+      }
       const links = document.createElement("div");
       links.className = "album-source-links";
       if (album.youtubeMusicUrl) {
@@ -295,6 +304,23 @@
       fragment.append(row);
     });
     ui.list.append(fragment);
+  }
+
+  function selectAlbumPlaylist(album) {
+    activeAlbumTrack = {
+      title: album.title, artist: album.artist, videoId: null,
+      albumUrl: album.youtubeMusicUrl, playlistId: album.youtubeMusicPlaylistId,
+      playlistIndex: 0
+    };
+    updateCurrent();
+    if (playerReady && player) {
+      player.loadPlaylist({ list: album.youtubeMusicPlaylistId, listType: "playlist", index: 0 });
+      setStatus("Loading album");
+      ui.help.textContent = "Playing the full album. The album catalogue remains open.";
+    } else {
+      setStatus("Connecting to YouTube");
+      ui.help.textContent = "The album will load when the YouTube player is ready.";
+    }
   }
 
   function selectAlbumTrack(album, title, index) {
