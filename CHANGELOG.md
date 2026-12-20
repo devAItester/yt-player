@@ -100,3 +100,13 @@ All notable project changes are recorded here.
 ### Fixed
 - Restored clickable Fairfield Four album tracks. Selecting a track loads its position from the supplied full YouTube Music album playlist through the official YouTube IFrame Player API.
 - A track selected before player initialisation is loaded when the player becomes ready.
+
+## 0.2.6 — 2026-12-21
+
+### Changed
+- Keep expanded album cards open when selecting an album track and refreshing Now Playing.
+- Added the second user-supplied YouTube Music playlist as a full-album playback entry; the New Dawn catalogue entry was removed so the catalogue contains only the two requested albums.
+- Added a Play full album action for playlist entries without a verified tracklist.
+
+### Verification
+- The second YouTube Music playlist page could not be read in this environment, so its album title, artist, year, and tracklist remain unverified. The supplied playlist ID is preserved and playback is offered as a full playlist rather than inventing metadata.
