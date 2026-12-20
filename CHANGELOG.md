@@ -93,3 +93,10 @@ All notable project changes are recorded here.
 ### Changed
 - Added the user's confirmed YouTube Music album page for *The Fairfield Four — I Couldn't Hear Nobody Pray*.
 - Album cards now show the complete ordered tracklist as one album and link directly to the full YouTube Music release; they no longer imply that individual tracks must each have a separately verified video ID.
+
+
+## 0.2.5 — 2026-12-21
+
+### Fixed
+- Restored clickable Fairfield Four album tracks. Selecting a track loads its position from the supplied full YouTube Music album playlist through the official YouTube IFrame Player API.
+- A track selected before player initialisation is loaded when the player becomes ready.
