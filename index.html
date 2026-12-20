@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="A personal music catalogue powered by the YouTube embedded player.">
+  <title>yt-player — Your music shelf</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="yt-player home"><span class="brand-mark">yt<span>.</span></span><span class="brand-caption">PERSONAL MUSIC SHELF</span></a>
+      <a class="external-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">Open YouTube Music ↗</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow"><span class="live-dot"></span> YOUR MUSIC, YOUR LIBRARY</p>
+        <h1>A home for<br><em>what you hear.</em></h1>
+        <p class="intro-copy">A personal music catalogue with its own interface. Save YouTube links, organise your listening queue, and play through the official YouTube player.</p>
+      </section>
+
+      <section class="layout" aria-label="Music library and player">
+        <div class="main-column">
+          <section class="card player-card" aria-labelledby="player-heading">
+            <div class="section-heading">
+              <div><p class="eyebrow">LISTENING ROOM</p><h2 id="player-heading">Now playing</h2></div>
+              <span class="status" id="player-status" role="status">Player not loaded</span>
+            </div>
+
+            <div class="player-frame">
+              <div id="youtube-player" class="youtube-player">
+                <div class="player-placeholder">
+                  <span class="play-symbol">▶</span>
+                  <strong>Your listening room</strong>
+                  <span>Connect the official YouTube player to start.</span>
+                  <button id="load-player" class="button button-accent" type="button">Connect YouTube player</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="now-playing">
+              <div class="track-meta">
+                <p class="eyebrow">SELECTED TRACK</p>
+                <h3 id="current-title">I Have A Dream</h3>
+                <p id="current-artist" class="muted">Artist not set</p>
+              </div>
+              <a id="open-youtube" class="external-link" href="https://www.youtube.com/watch?v=LxBbX9IdA2Y" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+            </div>
+
+            <div class="queue-controls">
+              <button id="previous-track" class="round-control" type="button" aria-label="Previous track" disabled>Ⅱ‹</button>
+              <span>Choose a track from your library or use YouTube's player controls.</span>
+              <button id="next-track" class="round-control" type="button" aria-label="Next track" disabled>›</button>
+            </div>
+            <p class="player-note">The embedded player stays visible and keeps YouTube's own controls, branding and playback behaviour. Playback quality is selected by YouTube.</p>
+          </section>
+
+          <section class="card add-card" aria-labelledby="add-heading">
+            <div class="section-heading">
+              <div><p class="eyebrow">GROW YOUR COLLECTION</p><h2 id="add-heading">Add a track</h2></div>
+              <span class="step-label">01 / ADD</span>
+            </div>
+            <form id="add-track-form" class="add-form">
+              <label class="field">YouTube link or video ID
+                <input id="video-url" name="videoUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://music.youtube.com/watch?v=…" required>
+              </label>
+              <div class="field-row">
+                <label class="field">Track title
+                  <input id="track-title" name="title" type="text" maxlength="120" placeholder="Optional">
+                </label>
+                <label class="field">Artist
+                  <input id="track-artist" name="artist" type="text" maxlength="120" placeholder="Optional">
+                </label>
+              </div>
+              <div class="form-footer">
+                <p id="form-message" class="form-message" aria-live="polite">Your library is saved in this browser.</p>
+                <button class="button button-accent" type="submit">Add to library <span>＋</span></button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="card library-card" aria-labelledby="library-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">YOUR COLLECTION</p><h2 id="library-heading">Library <span id="track-count" class="count">01</span></h2></div>
+            <span class="music-mark" aria-hidden="true">♫</span>
+          </div>
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="Search your library…" autocomplete="off"><kbd>/</kbd></label>
+          <div id="track-list" class="track-list" aria-live="polite"></div>
+          <div class="library-footer"><span id="library-summary">1 track in this browser</span><span>LOCAL LIBRARY</span></div>
+          <p class="storage-note">Your saved links and labels stay in this browser. They are not synced between devices.</p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>yt-player · A personal catalogue, not an audio host.</span>
+      <nav aria-label="Site information">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms ↗</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
