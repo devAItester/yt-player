@@ -192,7 +192,7 @@
       const title = document.createElement("strong");
       title.textContent = album.title;
       const artist = document.createElement("small");
-      artist.textContent = album.artist + " · " + album.year + " · " + album.tracks.length + " tracks";
+      artist.textContent = [album.artist, album.year, album.tracks.length + " tracks"].filter(Boolean).join(" · ");
       meta.append(title, artist);
       const arrow = document.createElement("span");
       arrow.className = "album-chevron";
