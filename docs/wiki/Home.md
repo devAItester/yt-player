@@ -1,21 +1,19 @@
 # yt-player
 
-> Draft for the GitHub Wiki. Publish as the Wiki page named Home.
+> Draft for the repository Wiki. The Wiki repository has not yet been initialised through GitHub, so this copy remains in the source repository until a Wiki page can be created.
 
 A personal music catalogue with a custom browsing interface and playback through the official YouTube embedded player.
 
-## Product goal
-
-Keep a personal collection of YouTube Music and YouTube links in one interface: searchable library, track metadata, playlists, and a persistent listening panel.
-
-## Current implementation
+## Current behaviour
 
 - Static site hosted on GitHub Pages.
 - Add a track by pasting a YouTube URL or video ID.
 - Optional title and artist labels.
 - Browser-local library with search and remove.
-- Visible YouTube IFrame Player API player with YouTube's own controls and branding.
-- No backend, media hosting, audio extraction, or API key.
+- The official YouTube IFrame Player API loads automatically in the background when the page opens.
+- Loading the player does not start audio. The user must select a track or press Play.
+- A dismissible connection notice appears if the browser is offline, the API cannot load, or the embedded player does not become ready. The notice offers Retry where retry can help.
+- The notice stays in normal document flow and never covers the YouTube player.
 
 ## Current limits
 
