@@ -10,6 +10,7 @@
       artist: "The Fairfield Four",
       year: 1997,
       sourceUrl: "https://www.curb.com/store/albums/10395/",
+      youtubeMusicUrl: "https://music.youtube.com/playlist?list=OLAK5uy_kl_SxoXRLw-Zh6bCZVrweWzdNpPg3756c",
       tracks: [
         ["Noah", "0-hIsWQWyWY"], ["These Bones", "-f8frpwK238"],
         ["Come On In This House"], ["There Must Be a City", "ZEqFJDfI_5Q"],
@@ -199,35 +200,30 @@
       summary.append(cover, meta, arrow);
       const list = document.createElement("ol");
       list.className = "album-tracklist";
-      album.tracks.forEach(([trackTitle, videoId]) => {
+      album.tracks.forEach(([trackTitle]) => {
         const item = document.createElement("li");
-        if (videoId) {
-          const play = document.createElement("button");
-          play.className = "album-track-play";
-          play.type = "button";
-          play.textContent = trackTitle;
-          play.setAttribute("aria-label", "Play " + trackTitle + " by " + album.artist);
-          play.addEventListener("click", () => selectAlbumTrack(album, trackTitle, videoId));
-          item.append(play);
-        } else {
-          const search = document.createElement("a");
-          search.className = "album-track-search";
-          search.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(album.artist + " " + trackTitle);
-          search.target = "_blank";
-          search.rel = "noopener noreferrer";
-          search.textContent = trackTitle + " · Search YouTube ↗";
-          search.setAttribute("aria-label", "Search YouTube for " + trackTitle + " by " + album.artist);
-          item.append(search);
-        }
+        item.textContent = trackTitle;
         list.append(item);
       });
+      const links = document.createElement("div");
+      links.className = "album-source-links";
+      if (album.youtubeMusicUrl) {
+        const music = document.createElement("a");
+        music.className = "album-source";
+        music.href = album.youtubeMusicUrl;
+        music.target = "_blank";
+        music.rel = "noopener noreferrer";
+        music.textContent = "Open full album in YouTube Music ↗";
+        links.append(music);
+      }
       const source = document.createElement("a");
       source.className = "album-source";
       source.href = album.sourceUrl;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
       source.textContent = "Album details ↗";
-      card.append(summary, list, source);
+      links.append(source);
+      card.append(summary, list, links);
       fragment.append(card);
     });
     ui.albums.append(fragment);
