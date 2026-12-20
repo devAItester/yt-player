@@ -371,6 +371,7 @@
   }
 
   function selectAlbumPlaylist(album) {
+    restorePending = false;
     activeAlbumTrack = {
       albumId: album.id, title: album.title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl, playlistId: album.youtubeMusicPlaylistId,
@@ -389,6 +390,7 @@
   }
 
   function selectAlbumTrack(album, title, index) {
+    restorePending = false;
     activeAlbumTrack = {
       albumId: album.id, title, artist: album.artist, videoId: null,
       albumUrl: album.youtubeMusicUrl,
@@ -414,6 +416,7 @@
     if (!track) return;
     selectedId = track.id;
     activeAlbumTrack = null;
+    restorePending = false;
     saveUiState();
     updateCurrent();
     renderLibrary();
@@ -441,6 +444,7 @@
       }
     }
     saveLibrary();
+    saveUiState();
     updateCurrent();
     renderLibrary();
   }
