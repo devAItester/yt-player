@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="A personal music catalogue powered by the YouTube embedded player.">
   <title>yt-player — Your music shelf</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -54,10 +55,10 @@
 
             <div class="queue-controls">
               <button id="previous-track" class="round-control" type="button" aria-label="Previous track" disabled>Ⅱ‹</button>
-              <span>Choose a track from your library or use YouTube's player controls.</span>
+              <button id="play-pause" class="button button-accent play-button" type="button" disabled>Play selected track</button>
               <button id="next-track" class="round-control" type="button" aria-label="Next track" disabled>›</button>
             </div>
-            <p class="player-note">The embedded player stays visible and keeps YouTube's own controls, branding and playback behaviour. Playback quality is selected by YouTube.</p>
+            <p id="player-help" class="player-note" role="status">Connect the player, then select a track or use Play selected track. YouTube controls remain available inside the visible player.</p>
           </section>
 
           <section class="card add-card" aria-labelledby="add-heading">

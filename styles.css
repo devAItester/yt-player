@@ -135,3 +135,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .document-page p { color: #b5bdcb; font-size: 13px; line-height: 1.8; }
 .document-page a { color: var(--accent); }
 .document-page .document-footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 10px; }
+
+
+/* Playback action next to queue navigation */
+.play-button { min-width: 168px; min-height: 36px; }
+.play-button:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .queue-controls { gap: 8px; }
+  .play-button { min-width: 142px; padding: 0 11px; }
+}

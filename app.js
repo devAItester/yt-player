@@ -25,6 +25,8 @@
     artist: document.querySelector("#track-artist"),
     formMessage: document.querySelector("#form-message"),
     loadPlayer: document.querySelector("#load-player"),
+    playPause: document.querySelector("#play-pause"),
+    playerHelp: document.querySelector("#player-help"),
     previous: document.querySelector("#previous-track"),
     next: document.querySelector("#next-track")
   };
@@ -33,6 +35,8 @@
   let selectedTrackId = tracks.length ? tracks[0].id : null;
   let player = null;
   let playerReady = false;
+  let apiScript = null;
+  let apiLoadTimeout = null;
 
   function readLibrary() {
     try {
@@ -69,7 +73,7 @@
 
     try {
       const url = new URL(input);
-      const host = url.hostname.replace(/^www\./, "").toLowerCase();
+      const host = url.hostname.replace(/^www\\./, "").toLowerCase();
 
       if (host === "youtu.be") {
         const id = url.pathname.split("/").filter(Boolean)[0];
@@ -113,6 +117,7 @@
     ui.openYouTube.hidden = !track;
     ui.previous.disabled = tracks.length < 2;
     ui.next.disabled = tracks.length < 2;
+    ui.playPause.disabled = !playerReady || !track;
   }
 
   function renderLibrary() {
@@ -143,7 +148,7 @@
       const select = document.createElement("button");
       select.className = "track-select";
       select.type = "button";
-      select.setAttribute("aria-label", "Select " + track.title);
+      select.setAttribute("aria-label", "Play " + track.title);
       select.addEventListener("click", () => selectTrack(track.id));
 
       const art = document.createElement("span");
@@ -184,10 +189,12 @@
     renderLibrary();
 
     if (playerReady && player) {
-      player.cueVideoById(track.videoId);
-      setStatus("Track ready in YouTube player", "ready");
+      player.loadVideoById(track.videoId);
+      setStatus("Loading selected track");
+      ui.playerHelp.textContent = "If YouTube blocks embedding for this video, use Open on YouTube.";
     } else {
       setStatus("Connect YouTube player to play");
+      ui.playerHelp.textContent = "Connect the player first, then select a track to start playback.";
     }
   }
 
@@ -219,71 +226,128 @@
     selectTrack(tracks[nextIndex].id);
   }
 
+  function explainPlayerError(code) {
+    const messages = {
+      2: "YouTube rejected this video ID (error 2).",
+      5: "The YouTube HTML5 player reported an error (error 5).",
+      100: "This video is unavailable, private, or removed (error 100).",
+      101: "The video owner does not allow playback on external sites (error 101).",
+      150: "The video owner does not allow playback on external sites (error 150).",
+      153: "YouTube did not receive an HTTP Referer (error 153). Check browser privacy settings or extensions that strip referrers."
+    };
+    return messages[code] || "YouTube player error " + code + ".";
+  }
+
   function createPlayer() {
     if (player || !window.YT || !window.YT.Player) return;
 
     const track = currentTrack();
-    player = new window.YT.Player("youtube-player", {
-      width: 640,
-      height: 360,
-      videoId: track ? track.videoId : undefined,
-      playerVars: {
-        controls: 1,
-        playsinline: 1,
-        rel: 0,
-        origin: window.location.origin
-      },
-      events: {
-        onReady: () => {
-          playerReady = true;
-          ui.loadPlayer.hidden = true;
-          setStatus("YouTube player ready", "ready");
-          const selected = currentTrack();
-          if (selected) player.cueVideoById(selected.videoId);
+    try {
+      player = new window.YT.Player("youtube-player", {
+        width: 640,
+        height: 360,
+        videoId: track ? track.videoId : undefined,
+        playerVars: {
+          controls: 1,
+          playsinline: 1,
+          rel: 0,
+          origin: window.location.origin
         },
-        onStateChange: (event) => {
-          const states = window.YT.PlayerState;
-          if (event.data === states.PLAYING) setStatus("Playing on YouTube", "ready");
-          else if (event.data === states.PAUSED) setStatus("Paused");
-          else if (event.data === states.BUFFERING) setStatus("Buffering");
-          else if (event.data === states.ENDED) setStatus("Track ended");
-          else if (event.data === states.CUED) setStatus("Ready to play", "ready");
-        },
-        onError: (event) => {
-          const messages = {
-            2: "Invalid YouTube video ID",
-            5: "YouTube HTML5 player error",
-            100: "Video unavailable or removed",
-            101: "Embedding is disabled for this video",
-            150: "Embedding is disabled for this video",
-            153: "YouTube could not verify the player origin"
-          };
-          setStatus(messages[event.data] || "YouTube playback error", "error");
+        events: {
+          onReady: () => {
+            playerReady = true;
+            ui.loadPlayer.hidden = true;
+            updateCurrentTrack();
+            setStatus("YouTube player ready", "ready");
+            ui.playerHelp.textContent = "Select a track to start it. You can also use YouTube's controls inside the player.";
+            const selected = currentTrack();
+            if (selected) player.cueVideoById(selected.videoId);
+          },
+          onStateChange: (event) => {
+            const states = window.YT.PlayerState;
+            if (event.data === states.PLAYING) {
+              setStatus("Playing on YouTube", "ready");
+              ui.playPause.textContent = "Pause";
+            } else if (event.data === states.PAUSED) {
+              setStatus("Paused");
+              ui.playPause.textContent = "Play selected track";
+            } else if (event.data === states.BUFFERING) {
+              setStatus("Buffering");
+            } else if (event.data === states.ENDED) {
+              setStatus("Track ended");
+              ui.playPause.textContent = "Play selected track";
+            } else if (event.data === states.CUED) {
+              setStatus("Ready to play", "ready");
+              ui.playPause.textContent = "Play selected track";
+            }
+          },
+          onError: (event) => {
+            setStatus("Playback error " + event.data, "error");
+            ui.playerHelp.textContent = explainPlayerError(event.data) + " You can still open the track directly on YouTube.";
+            ui.playPause.textContent = "Play selected track";
+          }
         }
-      }
-    });
+      });
+
+      const iframe = player.getIframe && player.getIframe();
+      if (iframe) iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    } catch (error) {
+      console.error("Could not create the YouTube player:", error);
+      setStatus("Could not create YouTube player", "error");
+      ui.playerHelp.textContent = "The YouTube API loaded but the player could not be created. Reload the page and try again.";
+    }
   }
 
   function loadPlayerApi() {
     if (player) return;
-    setStatus("Loading YouTube player");
 
     if (window.YT && window.YT.Player) {
       createPlayer();
       return;
     }
 
-    if (!document.querySelector("#youtube-iframe-api")) {
-      const script = document.createElement("script");
-      script.id = "youtube-iframe-api";
-      script.src = "https://www.youtube.com/iframe_api";
-      script.async = true;
-      script.onerror = () => setStatus("YouTube API could not be loaded", "error");
-      document.head.append(script);
+    if (apiScript) {
+      setStatus("Loading YouTube player");
+      return;
     }
+
+    setStatus("Loading YouTube player");
+    ui.playerHelp.textContent = "Waiting for the official YouTube player API.";
+
+    apiScript = document.createElement("script");
+    apiScript.id = "youtube-iframe-api";
+    apiScript.src = "https://www.youtube.com/iframe_api";
+    apiScript.async = true;
+    apiScript.onerror = () => {
+      setStatus("YouTube API could not be loaded", "error");
+      ui.playerHelp.textContent = "The browser could not load youtube.com/iframe_api. Check network access, DNS, tracking protection, or content-blocking extensions, then retry.";
+      apiScript.remove();
+      apiScript = null;
+      if (apiLoadTimeout) window.clearTimeout(apiLoadTimeout);
+      apiLoadTimeout = null;
+    };
+    document.head.append(apiScript);
+
+    apiLoadTimeout = window.setTimeout(() => {
+      if (!player && !(window.YT && window.YT.Player)) {
+        setStatus("YouTube API timed out", "error");
+        ui.playerHelp.textContent = "The YouTube player API did not initialise. Check network access or content blockers, then retry.";
+        if (apiScript) apiScript.remove();
+        apiScript = null;
+      }
+    }, 15000);
   }
 
   ui.loadPlayer.addEventListener("click", loadPlayerApi);
+  ui.playPause.addEventListener("click", () => {
+    if (!playerReady || !player) return;
+    const currentlyPlaying = player.getPlayerState() === window.YT.PlayerState.PLAYING;
+    if (currentlyPlaying) {
+      player.pauseVideo();
+    } else {
+      player.playVideo();
+    }
+  });
   ui.search.addEventListener("input", renderLibrary);
   ui.previous.addEventListener("click", () => moveSelection(-1));
   ui.next.addEventListener("click", () => moveSelection(1));
@@ -325,5 +389,11 @@
 
   updateCurrentTrack();
   renderLibrary();
-  window.onYouTubeIframeAPIReady = createPlayer;
+
+  window.onYouTubeIframeAPIReady = () => {
+    if (apiLoadTimeout) window.clearTimeout(apiLoadTimeout);
+    apiLoadTimeout = null;
+    apiScript = null;
+    createPlayer();
+  };
 })();

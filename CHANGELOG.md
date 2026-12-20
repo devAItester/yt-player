@@ -16,3 +16,12 @@ All notable project changes are recorded here.
 ### Decisions
 - YouTube remains the playback provider; the project does not extract or host audio streams.
 - GitHub Pages serves static assets. The personal catalogue remains in local browser storage.
+
+
+## 0.1.1 — 2026-12-20
+
+### Fixed
+- Added a visible Play/Pause action; selecting a library track now explicitly starts that track after the player is ready.
+- Added an explicit referrer policy recommended for YouTube embedded players.
+- Added timeout and retry handling if the YouTube IFrame API fails to load.
+- Displayed specific YouTube player error explanations, including embedding-disabled and missing-Referer errors.
