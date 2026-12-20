@@ -11,6 +11,7 @@
       year: 1997,
       sourceUrl: "https://www.curb.com/store/albums/10395/",
       youtubeMusicUrl: "https://music.youtube.com/playlist?list=OLAK5uy_kl_SxoXRLw-Zh6bCZVrweWzdNpPg3756c",
+      youtubeMusicPlaylistId: "OLAK5uy_kl_SxoXRLw-Zh6bCZVrweWzdNpPg3756c",
       tracks: [
         ["Noah", "0-hIsWQWyWY"], ["These Bones", "-f8frpwK238"],
         ["Come On In This House"], ["There Must Be a City", "ZEqFJDfI_5Q"],
@@ -157,7 +158,8 @@
     const track = activeAlbumTrack || currentTrack();
     ui.title.textContent = track ? track.title : "Nothing selected";
     ui.artist.textContent = track ? (track.artist || "Artist not set") : "Choose a track from your library";
-    ui.open.href = track ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : "https://www.youtube.com/";
+    const albumUrl = activeAlbumTrack?.albumUrl;
+    ui.open.href = track ? (track.videoId ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : albumUrl) : "https://www.youtube.com/";
     ui.open.hidden = !track;
     ui.previous.disabled = tracks.length < 2;
     ui.next.disabled = tracks.length < 2;
@@ -200,9 +202,19 @@
       summary.append(cover, meta, arrow);
       const list = document.createElement("ol");
       list.className = "album-tracklist";
-      album.tracks.forEach(([trackTitle]) => {
+      album.tracks.forEach(([trackTitle], index) => {
         const item = document.createElement("li");
-        item.textContent = trackTitle;
+        if (album.youtubeMusicPlaylistId) {
+          const play = document.createElement("button");
+          play.className = "album-track-play";
+          play.type = "button";
+          play.textContent = trackTitle;
+          play.setAttribute("aria-label", "Play " + trackTitle + " by " + album.artist);
+          play.addEventListener("click", () => selectAlbumTrack(album, trackTitle, index));
+          item.append(play);
+        } else {
+          item.textContent = trackTitle;
+        }
         list.append(item);
       });
       const links = document.createElement("div");
@@ -285,17 +297,22 @@
     ui.list.append(fragment);
   }
 
-  function selectAlbumTrack(album, title, videoId) {
-    activeAlbumTrack = { title, artist: album.artist, videoId };
+  function selectAlbumTrack(album, title, index) {
+    activeAlbumTrack = {
+      title, artist: album.artist, videoId: null,
+      albumUrl: album.youtubeMusicUrl,
+      playlistId: album.youtubeMusicPlaylistId,
+      playlistIndex: index
+    };
     updateCurrent();
     renderLibrary();
     if (playerReady && player) {
-      player.loadVideoById(videoId);
+      player.loadPlaylist({ list: album.youtubeMusicPlaylistId, listType: "playlist", index });
       setStatus("Loading selected album track");
       ui.help.textContent = "Playing " + title + " from " + album.title + ". YouTube controls remain available in the player.";
     } else {
       setStatus("Connecting to YouTube");
-      ui.help.textContent = "Album track selected. Press Play when the YouTube player is ready.";
+      ui.help.textContent = "Album track selected. It will load from the YouTube Music album when the player is ready.";
     }
   }
 
@@ -397,8 +414,16 @@
             setStatus("YouTube player ready", "ready");
             ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
             hideNotice();
-            const selected = activeAlbumTrack || currentTrack();
-            if (selected) player.cueVideoById(selected.videoId);
+            if (activeAlbumTrack?.playlistId) {
+              player.loadPlaylist({
+                list: activeAlbumTrack.playlistId,
+                listType: "playlist",
+                index: activeAlbumTrack.playlistIndex
+              });
+            } else {
+              const selected = currentTrack();
+              if (selected) player.cueVideoById(selected.videoId);
+            }
           },
           onStateChange: handlePlayerState,
           onError: handlePlayerError
