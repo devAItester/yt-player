@@ -11,17 +11,26 @@ All notable project changes are recorded here.
 - Track selection and previous/next navigation.
 - Privacy Notice and Terms of Use.
 - AGENTS.md with architecture, policy, development, and documentation rules.
-- Initial Wiki documentation drafts under docs/wiki while Wiki publishing is unavailable through the connected GitHub integration.
 
 ### Decisions
 - YouTube remains the playback provider; the project does not extract or host audio streams.
 - GitHub Pages serves static assets. The personal catalogue remains in local browser storage.
 
-
 ## 0.1.1 — 2026-12-20
 
 ### Fixed
-- Added a visible Play/Pause action; selecting a library track now explicitly starts that track after the player is ready.
-- Added an explicit referrer policy recommended for YouTube embedded players.
-- Added timeout and retry handling if the YouTube IFrame API fails to load.
-- Displayed specific YouTube player error explanations, including embedding-disabled and missing-Referer errors.
+- Added a visible Play/Pause action.
+- Added an explicit referrer policy and diagnostics for YouTube player errors.
+- Added a timeout and retry path when the YouTube IFrame API fails to load.
+
+## 0.1.2 — 2026-12-20
+
+### Changed
+- Removed the manual Connect YouTube button. The official IFrame Player API now loads automatically in the background on page open.
+- Loading or cueing the player does not start audio; playback remains user-initiated.
+- Added a dismissible connection notice with Retry for offline state, API download failures/timeouts, and player initialisation failures.
+- Added automatic retry when the browser reports that network connectivity has returned.
+
+### Documentation
+- Updated the Privacy Notice to disclose automatic YouTube API loading on page open.
+- Updated agent rules and Wiki drafts to define background player connection and non-overlay notifications.
