@@ -1,13 +1,16 @@
 # Roadmap
 
-> Draft for the GitHub Wiki. Publish as the Wiki page named Roadmap.
+> Draft for the repository Wiki. Publish as Roadmap when the Wiki repository is available.
 
 ## Phase 1 — Personal catalogue MVP
 
 - [x] Static GitHub Pages shell.
-- [x] Add and remove tracks by YouTube URL or video ID.
+- [x] Add/remove tracks by YouTube URL or video ID.
 - [x] Browser-local persistence and search.
 - [x] Visible YouTube player integration.
+- [x] Automatic background connection to the YouTube IFrame Player API.
+- [x] No-autoplay playback policy.
+- [x] Offline/API failure notification with retry.
 - [x] Privacy and terms pages.
 
 ## Phase 2 — Catalogue usability
@@ -16,7 +19,7 @@
 - [ ] User-created playlists and playlist ordering.
 - [ ] Import/export library as JSON.
 - [ ] Optional artwork and metadata entry.
-- [ ] Better unavailable, loading, and empty states.
+- [ ] Better queue navigation and track details.
 
 ## Phase 3 — Optional YouTube metadata
 
