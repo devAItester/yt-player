@@ -53,3 +53,9 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Keep album metadata and ordered tracklists separate from the user's manually saved YouTube tracks.
 - A track may have no verified YouTube video ID; never invent IDs or make metadata-only tracks appear playable.
 - Album cards may link to authoritative album pages. Keep playback through the official YouTube embedded player only.
+
+
+## Album track interaction
+- Tracks with verified YouTube video IDs must be clickable and load in the embedded player.
+- Tracks without verified IDs must link to a YouTube search instead of appearing as playable controls.
+- Album-track selection updates Now Playing without adding the album track to the personal saved-track queue.
