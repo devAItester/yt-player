@@ -58,3 +58,12 @@ For *The Fairfield Four — I Couldn't Hear Nobody Pray* (1997), the following e
 Primary album tracklist: https://www.curb.com/store/albums/10395/ . YouTube recording pages: https://www.youtube.com/watch?v=0-hIsWQWyWY , https://www.youtube.com/watch?v=-f8frpwK238 , https://www.youtube.com/watch?v=ZEqFJDfI_5Q , https://www.youtube.com/watch?v=vjQOwb_ez0Q .
 
 The remaining tracks in this album and all tracks in *New Dawn* remain unresolved until an exact recording can be verified against the album/release metadata. Do not treat search-result title matches or unofficial reuploads as confirmed IDs.
+
+
+## Album-level YouTube Music match: The Fairfield Four
+
+The user directly supplied and identified this YouTube Music album page as *The Fairfield Four — I Couldn't Hear Nobody Pray*:
+
+- Full album: https://music.youtube.com/playlist?list=OLAK5uy_kl_SxoXRLw-Zh6bCZVrweWzdNpPg3756c
+- Album tracklist: 11 tracks, in the order listed above from the official Curb Records catalogue.
+- Catalogue rule: when the YouTube Music album page is found, add the album as a whole and link to that release. Do not make album availability depend on whether every track has a separate YouTube video ID.
