@@ -110,3 +110,14 @@ All notable project changes are recorded here.
 
 ### Verification
 - The second YouTube Music playlist page could not be read in this environment, so its album title, artist, year, and tracklist remain unverified. The supplied playlist ID is preserved and playback is offered as a full playlist rather than inventing metadata.
+
+
+## 0.2.7 — 2026-12-21
+
+### Fixed
+- Album expansion state is captured before album cards are re-rendered, so selecting a track no longer collapses the open album.
+- Persist the selected track or album position, expanded album cards, library search, and page scroll position in browser local storage.
+- Restore the previous selection and interface state after reload without automatically starting audio. A restored YouTube playlist is queued with the IFrame API `cuePlaylist`; explicit user selection continues to use `loadPlaylist`.
+
+### Documentation
+- Clarified that browser-local storage also contains interface state, not only saved tracks.
