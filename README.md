@@ -1,36 +1,68 @@
 # yt-player
 
-A lightweight personal music catalogue hosted on GitHub Pages. It organises YouTube links in a browser-local library and plays them through the official, visible YouTube embedded player.
+Персональная музыкальная библиотека с собственным интерфейсом. Сайт размещён на GitHub Pages, а воспроизведение выполняет официальный встроенный проигрыватель YouTube.
 
-**Site:** https://devaitester.github.io/yt-player/
+**Сайт:** https://devaitester.github.io/yt-player/
 
-## First version
+## Как пользоваться плеером
 
-- Add tracks using a YouTube / YouTube Music URL or an 11-character video ID.
-- Store titles, artist labels and video IDs in this browser's local storage.
-- Search, select and remove tracks.
-- Load the official YouTube IFrame Player API on request.
-- No build process, package manager, backend, media hosting, or API key is required.
+1. Открой сайт в отдельной вкладке браузера.
+2. Выбери альбом и нужную композицию либо отдельный трек.
+3. YouTube начинает воспроизведение выбранной композиции. При выборе композиции из альбома проигрыватель загружает соответствующий плейлист YouTube и затем переходит к следующим композициям по порядку плейлиста.
+4. После запуска музыки можно переходить на другие вкладки и сайты. Вкладка с yt-player должна оставаться открытой: пока браузер сохраняет её и проигрыватель работает, музыка продолжает воспроизводиться в фоне.
+5. Если закрыть вкладку с yt-player или перейти на другой сайт в этой же вкладке, встроенный проигрыватель будет закрыт и воспроизведение прекратится.
 
-The initial library includes the track discussed during project setup, **I Have A Dream** (video ID: LxBbX9IdA2Y). Its artist field is intentionally blank until confirmed.
+Переключение на другую вкладку само по себе не ставит музыку на паузу. Код сайта при переходе страницы в фоновый режим сохраняет состояние воспроизведения, но не останавливает проигрыватель.
 
-## Local preview
+Это описание текущего наблюдаемого поведения, а не гарантия непрерывного воспроизведения при выгрузке вкладки браузером, закрытии браузера, завершении его процесса или переходе компьютера в сон.
 
-Run from the repository root with:
+После перезагрузки страницы сайт восстанавливает выбранный трек или альбом и сохранённую позицию, но не запускает музыку автоматически. Для продолжения нужно нажать Play.
+
+## Как устроено воспроизведение
+
+Сайт не является аудиохостингом и не скачивает музыкальные файлы.
+
+- GitHub Pages отдаёт статические HTML, CSS и JavaScript-файлы.
+- app.js загружает официальный YouTube IFrame Player API и управляет видимым встроенным проигрывателем.
+- YouTube получает запросы медиаданных, выбирает доступное качество, передаёт поток и управляет внутренней буферизацией.
+- Браузер обрабатывает получаемые медиаданные и выводит звук.
+- yt-player хранит только библиотеку ссылок и состояние интерфейса в локальном хранилище браузера.
+
+Сайт не извлекает, не проксирует, не скачивает, не размещает и не раздаёт аудио- или видеопотоки YouTube. Он не создаёт собственные аудиофайлы и не управляет тем, какую часть внутреннего буфера YouTube или браузер размещает в оперативной памяти либо на диске.
+
+Подробности и текущие результаты исследования собраны в разделе документации ниже.
+
+## Что сохраняется в браузере
+
+В локальном хранилище браузера находятся два набора данных:
+
+- библиотека пользователя: идентификаторы роликов YouTube, названия и исполнители;
+- состояние интерфейса: выбранный трек или альбом, позиция в плейлисте, время воспроизведения, раскрытые альбомы, поисковый запрос и положение прокрутки.
+
+Музыкальные данные в localStorage не сохраняются. Библиотека не синхронизируется автоматически между браузерами и устройствами.
+
+## Документация проекта
+
+Основная документация находится в каталоге [docs/](docs/README.md). GitHub Wiki больше не используется: причина ограничения и принятое решение описаны в [документе о документации](docs/О-документации-и-Wiki.md).
+
+Основные материалы:
+
+- [Архитектура воспроизведения](docs/Архитектура-воспроизведения.md)
+- [Буферизация, кеш и использование диска](docs/Буферизация-и-кеш.md)
+- [Каталог альбомов и проверка записей](docs/Каталог-альбомов.md)
+- [Разработка и проверка изменений](docs/Разработка.md)
+- [План развития](docs/План-развития.md)
+
+Правила для агента разработки находятся в AGENTS.md. Они могут оставаться на английском языке; пользовательская документация проекта ведётся на русском. История изменений находится в CHANGELOG.md.
+
+## Локальный просмотр
+
+Запусти из корня репозитория:
 
     python -m http.server 8000
 
-Then open http://localhost:8000.
+Затем открой http://localhost:8000.
 
-## Project rules
+## Границы проекта
 
-See AGENTS.md for architecture and contribution constraints. Release history is in CHANGELOG.md.
-
-Canonical project documentation belongs in the GitHub Wiki:
-https://github.com/devAItester/yt-player/wiki
-
-Initial Wiki drafts are staged in docs/wiki/ because the connected GitHub integration cannot currently write to the separate Wiki repository.
-
-## Playback boundary
-
-yt-player does not download, extract, proxy, re-host, or separately serve YouTube audio/video. YouTube chooses playback quality and availability. This project is a catalogue and interface around the official embedded player, not an audio-stream extractor.
+yt-player — каталог и интерфейс поверх официального встроенного проигрывателя YouTube. Доступность композиций, реклама, ограничения встраивания, региональная доступность, качество и внутренняя реализация потоковой передачи определяются YouTube.
