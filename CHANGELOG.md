@@ -1,131 +1,139 @@
-# Changelog
+# История изменений
 
-All notable project changes are recorded here.
+Здесь перечислены заметные изменения проекта.
 
-## 0.1.0 — 2026-12-20
+## 0.2.9 — 2026-12-21
 
-### Added
-- First static GitHub Pages implementation.
-- Responsive music catalogue with add-by-YouTube-link, search, remove, and browser-local persistence.
-- Visible YouTube embedded player controlled by the official IFrame Player API.
-- Track selection and previous/next navigation.
-- Privacy Notice and Terms of Use.
-- AGENTS.md with architecture, policy, development, and documentation rules.
+### Документация
+- README переписан на русском языке. В начале описан основной сценарий: запуск альбома в отдельной вкладке и продолжение воспроизведения при работе в других вкладках.
+- Основная документация перенесена в docs/ и сведена в единый индекс.
+- Удалены старые англоязычные черновики docs/wiki/, чтобы не поддерживать два источника документации.
+- Зафиксировано, почему не удалось работать с GitHub Wiki через доступную интеграцию. Wiki больше не является обязательной частью процесса; используется docs/.
+- Добавлены отдельные документы об архитектуре воспроизведения, буферизации и кеше Firefox, каталоге альбомов, разработке и плане развития.
+- Пользовательские документы и страницы конфиденциальности и условий использования переведены на русский язык. AGENTS.md оставлен на английском как инструкция для агента разработки.
 
-### Decisions
-- YouTube remains the playback provider; the project does not extract or host audio streams.
-- GitHub Pages serves static assets. The personal catalogue remains in local browser storage.
-
-## 0.1.1 — 2026-12-20
-
-### Fixed
-- Added a visible Play/Pause action.
-- Added an explicit referrer policy and diagnostics for YouTube player errors.
-- Added a timeout and retry path when the YouTube IFrame API fails to load.
-
-## 0.1.2 — 2026-12-20
-
-### Changed
-- Removed the manual Connect YouTube button. The official IFrame Player API now loads automatically in the background on page open.
-- Loading or cueing the player does not start audio; playback remains user-initiated.
-- Added a dismissible connection notice with Retry for offline state, API download failures/timeouts, and player initialisation failures.
-- Added automatic retry when the browser reports that network connectivity has returned.
-
-### Documentation
-- Updated the Privacy Notice to disclose automatic YouTube API loading on page open.
-- Updated agent rules and Wiki drafts to define background player connection and non-overlay notifications.
-
-
-## 0.1.3 — 2026-12-20
-
-### Changed
-- Retry now remains visible while reconnecting and switches to a disabled Connecting… state with an animated spinner.
-- Connection notification reports the current stage: network check, YouTube API loading, and embedded player initialisation.
-- Retry returns to its normal state when the player becomes ready or a failure is reported.
-
-## 0.1.4 — 2026-12-20
-
-### Changed
-- The connection notice and animated loader are visible immediately on page open, before the deferred app script starts.
-- Initial YouTube API loading now reports the same staged progress as a manual Retry.
-- The loading notice cannot be dismissed mid-connection; Retry and Dismiss return when the attempt finishes or fails.
-- The notice's accessible busy state stays synchronised with connection progress.
-
-
-## 0.2.0 — 2026-12-20
-
-### Added
-- Added first-class album entries to the library, separate from individually saved tracks.
-- Added two album records with verified tracklists: The Fairfield Four — *I Couldn't Hear Nobody Pray* and Dominic Miller & Neil Stacey — *New Dawn*.
-- Album cards expand to show track order and link to the album's reference page. The supplied YouTube link is attached to *These Bones*; tracks without a verified YouTube video link are shown as metadata only.
-
-### Changed
-- Library summary now reports album and saved-track counts separately.
-- Existing user-saved tracks and their localStorage format are preserved.
-
-
-## 0.2.1 — 2026-12-20
-
-### Fixed
-- Album tracks with verified YouTube video IDs are now selectable and play in the embedded YouTube player.
-- Album tracks without a verified video ID are offered as YouTube search links instead of inert text.
-- Selecting an album track updates Now Playing without adding it to the personal saved-track queue.
-
-
-## 0.2.2 — 2026-12-20
-
-### Documentation
-- Made the live GitHub Wiki Home the mandatory starting point for project work.
-- Defined a repeatable album-track matching workflow using authoritative album sources, YouTube Music discovery, and verification against official YouTube/Topic recordings.
-- Required evidence for each stored video ID and explicit unresolved status instead of guessed IDs.
-- Kept `docs/wiki/` clearly identified as source mirrors/drafts, not a substitute for the live Wiki.
-
-
-## 0.2.3 — 2026-12-21
-
-### Added
-- Added verified Curb Records / YouTube Topic video IDs for *There Must Be a City* and *I Couldn't Hear Nobody Pray* by The Fairfield Four.
-- Kept all other unmatched album tracks non-playable rather than assigning unverified IDs.
-
-
-## 0.2.4 — 2026-12-21
-
-### Changed
-- Added the user's confirmed YouTube Music album page for *The Fairfield Four — I Couldn't Hear Nobody Pray*.
-- Album cards now show the complete ordered tracklist as one album and link directly to the full YouTube Music release; they no longer imply that individual tracks must each have a separately verified video ID.
-
-
-## 0.2.5 — 2026-12-21
-
-### Fixed
-- Restored clickable Fairfield Four album tracks. Selecting a track loads its position from the supplied full YouTube Music album playlist through the official YouTube IFrame Player API.
-- A track selected before player initialisation is loaded when the player becomes ready.
-
-## 0.2.6 — 2026-12-21
-
-### Changed
-- Keep expanded album cards open when selecting an album track and refreshing Now Playing.
-- Added the second user-supplied YouTube Music playlist as a full-album playback entry; the New Dawn catalogue entry was removed so the catalogue contains only the two requested albums.
-- Added a Play full album action for playlist entries without a verified tracklist.
-
-### Verification
-- The second YouTube Music playlist page could not be read in this environment, so its album title, artist, year, and tracklist remain unverified. The supplied playlist ID is preserved and playback is offered as a full playlist rather than inventing metadata.
-
-
-## 0.2.7 — 2026-12-21
-
-### Fixed
-- Album expansion state is captured before album cards are re-rendered, so selecting a track no longer collapses the open album.
-- Persist the selected track or album position, expanded album cards, library search, and page scroll position in browser local storage.
-- Restore the previous selection and interface state after reload without automatically starting audio. A restored YouTube playlist is queued with the IFrame API `cuePlaylist`; explicit user selection continues to use `loadPlaylist`.
-
-### Documentation
-- Clarified that browser-local storage also contains interface state, not only saved tracks.
-
+### Исследование воспроизведения и кеша
+- Зафиксированы признаки запроса YouTube POST к googlevideo.com с параметром sabr=1 и ответом application/vnd.yt-ump.
+- Записаны наблюдаемые заголовки запроса и ответа без временной подписанной ссылки и секретных параметров.
+- Разделены понятия буфера воспроизведения, HTTP-кеша Firefox и буферов медиаподсистемы.
+- Зафиксированы показатели about:cache, предоставленные пользователем; отмечено, что они относятся ко всему профилю и не доказывают, что кеш заполнен медиаданными YouTube.
+- Цель дальнейшего исследования — по возможности не записывать медиапоток на SSD и использовать оперативную память для активного буфера.
+- Настройки Firefox не менялись. Изменения кода воспроизведения не вносились.
 
 ## 0.2.8 — 2026-12-21
 
-### Fixed
-- Save the current YouTube playback timestamp periodically and when playback is paused, the page is hidden, or the page is closed.
-- Restore the saved timestamp after the selected video or album playlist has been cued, without automatically starting playback.
-- Reset the saved timestamp when the user selects a different track or album entry.
+### Исправлено
+- Текущее время воспроизведения YouTube сохраняется периодически, а также при паузе, скрытии или закрытии страницы.
+- После выбора видео или плейлиста сохранённое время восстанавливается без автоматического запуска звука.
+- При выборе другого трека или альбома сохранённое время сбрасывается.
+
+## 0.2.7 — 2026-12-21
+
+### Исправлено
+- Состояние раскрытых карточек альбомов сохраняется перед повторной отрисовкой, поэтому выбор композиции больше не сворачивает открытый альбом.
+- В localStorage сохраняются выбранная композиция или позиция альбома, раскрытые карточки, поисковый запрос и положение прокрутки.
+- После перезагрузки восстанавливается выбранный элемент и состояние интерфейса, но звук автоматически не запускается. Для восстановления плейлиста используется cuePlaylist, для явного выбора — loadPlaylist.
+
+### Документация
+- Уточнено, что локальное хранилище браузера содержит не только отдельные треки, но и состояние интерфейса.
+
+## 0.2.6 — 2026-12-21
+
+### Изменено
+- Раскрытая карточка альбома остаётся открытой при выборе композиции.
+- Второй предоставленный пользователем плейлист YouTube Music добавлен как альбом с воспроизведением целиком. Запись New Dawn убрана из каталога, чтобы оставить два запрошенных альбома.
+- Для плейлистов без проверенного списка композиций добавлено действие Play full album.
+
+### Проверка
+- Страницу второго плейлиста YouTube Music не удалось прочитать в этой среде. Название, исполнитель, год и список композиций оставлены неподтверждёнными. ID предоставленного плейлиста сохранён, воспроизведение предлагается целиком; метаданные не выдумывались.
+
+## 0.2.5 — 2026-12-21
+
+### Исправлено
+- Восстановлены кликабельные композиции альбома The Fairfield Four. Выбранная позиция загружается из полного плейлиста YouTube Music через официальный YouTube IFrame Player API.
+- Композиция, выбранная до инициализации проигрывателя, загружается после его готовности.
+
+## 0.2.4 — 2026-12-21
+
+### Изменено
+- Добавлена подтверждённая пользователем страница альбома The Fairfield Four — I Couldn't Hear Nobody Pray в YouTube Music.
+- Карточка альбома показывает полный упорядоченный список композиций и ссылку на полный релиз YouTube Music. Наличие альбома больше не зависит от того, удалось ли подтвердить отдельный ID YouTube для каждой композиции.
+
+## 0.2.3 — 2026-12-21
+
+### Добавлено
+- Проверенные ID записей Curb Records / YouTube Topic для There Must Be a City и I Couldn't Hear Nobody Pray в альбоме The Fairfield Four.
+- Для остальных композиций без подтверждённых ID не назначались предположительные ссылки.
+
+## 0.2.2 — 2026-12-20
+
+### Документация
+- Описан процесс проверки альбомов и отдельных композиций по первичным источникам, YouTube Music и официальным записям YouTube.
+- Установлено требование сохранять доказательства соответствия каждой записи и явно обозначать неподтверждённые композиции.
+- Черновики документации были размещены в docs/wiki/ как заготовки для GitHub Wiki. Позже от этого способа публикации отказались из-за отсутствия рабочего доступа к отдельному Wiki-репозиторию; актуальная документация теперь ведётся в docs/.
+
+## 0.2.1 — 2026-12-20
+
+### Исправлено
+- Альбомные композиции с подтверждёнными ID YouTube можно выбирать и воспроизводить во встроенном плеере.
+- Композиции без подтверждённого ID предлагаются как ссылки на поиск YouTube, а не как неработающие кнопки.
+- Выбор композиции альбома обновляет текущий трек, не добавляя её в личную очередь.
+
+## 0.2.0 — 2026-12-20
+
+### Добавлено
+- Альбомы стали отдельными объектами каталога, не смешанными с индивидуальной библиотекой треков.
+- Добавлены две записи альбомов: The Fairfield Four — I Couldn't Hear Nobody Pray и Dominic Miller & Neil Stacey — New Dawn.
+- Карточки альбомов показывают порядок композиций и ссылки на источники. Предоставленная ссылка YouTube была привязана к These Bones; композиции без подтверждённых видеоссылок оставались только метаданными.
+
+### Изменено
+- Сводка библиотеки отдельно показывает количество альбомов и сохранённых треков.
+- Существующая схема сохранения личных треков в localStorage сохранена.
+
+## 0.1.4 — 2026-12-20
+
+### Изменено
+- Уведомление о подключении и индикатор загрузки появляются сразу при открытии страницы, ещё до запуска отложенного скрипта приложения.
+- Первичная загрузка API показывает те же этапы, что и повторное подключение.
+- Во время подключения уведомление нельзя скрыть. После завершения попытки возвращаются доступные действия.
+- Состояние загрузки синхронизировано с атрибутом доступности aria-busy.
+
+## 0.1.3 — 2026-12-20
+
+### Изменено
+- При повторном подключении уведомление остаётся видимым, а кнопка отключается и показывает анимированный индикатор с надписью Connecting…
+- Уведомление показывает текущий этап подключения: проверка сети, загрузка YouTube IFrame API и инициализация встроенного проигрывателя.
+- После готовности проигрывателя или ошибки кнопка повторного подключения возвращается в обычное состояние.
+
+## 0.1.2 — 2026-12-20
+
+### Изменено
+- Удалена ручная кнопка Connect YouTube. Официальный IFrame Player API автоматически загружается в фоне при открытии страницы.
+- Загрузка или постановка материала в очередь не запускает звук; воспроизведение начинается только после действия пользователя.
+- Добавлено скрываемое уведомление о проблемах сети, ошибках и тайм-аутах загрузки API или инициализации проигрывателя.
+- При восстановлении соединения браузера выполняется автоматическая повторная попытка.
+
+### Документация
+- Уведомление о конфиденциальности дополнено информацией об автоматической загрузке API при открытии страницы.
+- Правила проекта дополнены требованиями к фоновому подключению и расположению уведомлений.
+
+## 0.1.1 — 2026-12-20
+
+### Исправлено
+- Добавлено явное действие Play/Pause.
+- Уточнена политика Referer и диагностика ошибок YouTube Player.
+- Добавлены тайм-аут и повторная попытка, если YouTube IFrame API не загружается.
+
+## 0.1.0 — 2026-12-20
+
+### Добавлено
+- Первая статическая версия для GitHub Pages.
+- Адаптивный музыкальный каталог с добавлением по ссылке YouTube, поиском, удалением и хранением данных в браузере.
+- Видимый встроенный проигрыватель YouTube под управлением официального IFrame Player API.
+- Выбор композиции и переход к предыдущему или следующему треку.
+- Страницы конфиденциальности и условий использования.
+- AGENTS.md с правилами архитектуры, политики проекта и разработки.
+
+### Принятые решения
+- YouTube остаётся поставщиком воспроизведения; проект не извлекает и не размещает аудиопотоки.
+- GitHub Pages обслуживает статические файлы. Личная библиотека хранится в локальном хранилище браузера.
