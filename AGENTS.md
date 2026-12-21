@@ -28,11 +28,13 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Validate JavaScript with node --check app.js after script changes.
 - Update CHANGELOG.md for user-visible changes.
 
-## Documentation
-- Canonical project documentation belongs in the GitHub Wiki.
-- If Wiki publishing is unavailable in the active GitHub integration, maintain temporary page drafts under docs/wiki/ and explicitly mark them as drafts until copied to the Wiki.
+## Documentation and project context
+- The canonical project documentation is stored in docs/ in the main repository. Start project tasks with docs/README.md, then read the relevant documents and inspect the current implementation.
+- Do not use the GitHub Wiki as a project dependency. The available GitHub integration can read and write files in the main repository but cannot access the separate Wiki repository. The reason is documented in docs/О-документации-и-Wiki.md.
+- Keep README.md, docs/, CHANGELOG.md, privacy.html, and terms.html in Russian. AGENTS.md may remain in English. Preserve original names for APIs, code identifiers, HTTP headers, and configuration keys.
+- Distinguish verified facts, observations from a particular browser session, hypotheses, and unresolved questions. Do not describe an internal YouTube or browser mechanism as confirmed unless it is documented or directly measured.
+- Record playback architecture in docs/Архитектура-воспроизведения.md and browser/media-cache research in docs/Буферизация-и-кеш.md.
 - Keep agent rules here and release history in CHANGELOG.md.
-
 
 ## Connection retry UI
 - When Retry is pressed, keep the connection notice visible.
@@ -47,31 +49,23 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 - Update the notice as the API downloads and the embedded player initialises.
 - Hide the loading indicator on success; on failure, restore Retry and Dismiss according to whether retry is useful.
 
-
 ## Album catalogue
 - Albums are first-class catalogue records, not flattened into the individual saved-track queue.
 - Keep album metadata and ordered tracklists separate from the user's manually saved YouTube tracks.
 - A track may have no verified YouTube video ID; never invent IDs or make metadata-only tracks appear playable.
 - Album cards may link to authoritative album pages. Keep playback through the official YouTube embedded player only.
 
-
 ## Album track interaction
 - Tracks with verified YouTube video IDs must be clickable and load in the embedded player.
 - Tracks without verified IDs must link to a YouTube search instead of appearing as playable controls.
 - Album-track selection updates Now Playing without adding the album track to the personal saved-track queue.
 
-## Documentation and project context
-- The live GitHub Wiki is the canonical project documentation. Start every project task by opening its Home page and following relevant links before inspecting or changing implementation.
-- Treat the live Wiki as authoritative over stale assumptions or old notes in chat. Reuse album and track names already documented; never ask the user to repeat them.
-- Do not assume the Wiki is unavailable because a repository-file connector cannot read the separate `.wiki.git` repository. If the live Wiki cannot be opened in the current environment, state that specific access limitation; do not claim it is uninitialized or substitute stale draft notes.
-- Keep `AGENTS.md` as agent rules and `CHANGELOG.md` as release history. Files under `docs/wiki/` are source mirrors/drafts, not a substitute for reading the live Wiki.
-
 ## Album track discovery and verification workflow
-1. Read the live Wiki Home first, then follow its album/catalogue links and use its current instructions as project context.
+1. Read docs/README.md and docs/Каталог-альбомов.md first. Reuse album and track names already documented; never ask the user to repeat them.
 2. Establish the authoritative album identity and ordered tracklist. Prefer the artist's official discography, record label, publisher, or official album page. Use YouTube Music album listings as a primary discovery and cross-check source for track-level YouTube matches.
 3. For every track, search YouTube Music and YouTube using the exact artist, track title, and album. Prefer official artist channels, record labels, and YouTube Topic releases.
 4. Verify each candidate against the track title, performing artist, and album/release metadata. A matching title alone is insufficient. Reject covers, live versions, remixes, unrelated artists, and ambiguous matches unless that version is explicitly the album recording.
 5. Extract the 11-character video ID only from the verified YouTube watch/share URL. A YouTube Music URL alone is not a verified IFrame Player API video ID.
 6. Add only verified IDs to the album catalogue. Never invent, infer, or guess IDs. If no reliable match is found, leave the ID absent and present the track as unresolved metadata/search, not as playable.
 7. Preserve album track order. Keep album records separate from the user's saved-track queue and do not change its localStorage schema.
-8. Record authoritative album sources and per-track match evidence in the Wiki so future catalogue changes are auditable. Mark unresolved matches explicitly.
+8. Record authoritative album sources and per-track match evidence in docs/Каталог-альбомов.md so future catalogue changes are auditable. Mark unresolved matches explicitly.
