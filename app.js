@@ -149,7 +149,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
     } catch (error) {
       console.error("Could not save the local library:", error);
-      showFormMessage("The browser could not save this library. Check local storage permissions.", true);
+      showFormMessage("Браузеру не удалось сохранить библиотеку. Проверь разрешения локального хранилища.", true);
     }
   }
 
@@ -186,13 +186,13 @@
     ui.status.classList.toggle("error", state === "error");
   }
 
-  function setRetryLoading(loading) {
+  function setПовторитьLoading(loading) {
     retryLoading = loading;
     ui.notice.classList.toggle("is-loading", loading);
     ui.notice.setAttribute("aria-busy", String(loading));
     ui.retry.disabled = loading;
     ui.retry.setAttribute("aria-busy", String(loading));
-    ui.retry.textContent = loading ? "Connecting…" : "Retry";
+    ui.retry.textContent = loading ? "Подключение…" : "Retry";
     ui.dismiss.hidden = loading;
   }
 
@@ -228,8 +228,8 @@
 
   function updateCurrent() {
     const track = activeAlbumTrack || currentTrack();
-    ui.title.textContent = track ? track.title : "Nothing selected";
-    ui.artist.textContent = track ? (track.artist || "Artist not set") : "Choose a track from your library";
+    ui.title.textContent = track ? track.title : "Ничего не выбрано";
+    ui.artist.textContent = track ? (track.artist || "Исполнитель не указан") : "Выбери композицию из библиотеки";
     const albumUrl = activeAlbumTrack?.albumUrl;
     ui.open.href = track ? (track.videoId ? "https://www.youtube.com/watch?v=" + encodeURIComponent(track.videoId) : albumUrl) : "https://www.youtube.com/";
     ui.open.hidden = !track;
@@ -251,7 +251,7 @@
     if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "No albums match this search.";
+      empty.textContent = "По этому запросу альбомы не найдены.";
       ui.albums.append(empty);
       return;
     }
@@ -276,7 +276,7 @@
       const title = document.createElement("strong");
       title.textContent = album.title;
       const artist = document.createElement("small");
-      artist.textContent = [album.artist, album.year, album.tracks.length + " tracks"].filter(Boolean).join(" · ");
+      artist.textContent = [album.artist, album.year, album.tracks.length + " композиций"].filter(Boolean).join(" · ");
       meta.append(title, artist);
       const arrow = document.createElement("span");
       arrow.className = "album-chevron";
@@ -292,7 +292,7 @@
           play.className = "album-track-play";
           play.type = "button";
           play.textContent = trackTitle;
-          play.setAttribute("aria-label", "Play " + trackTitle + " by " + album.artist);
+          play.setAttribute("aria-label", "Воспроизвести " + trackTitle + " — " + album.artist);
           play.addEventListener("click", () => selectAlbumTrack(album, trackTitle, index));
           item.append(play);
         } else {
@@ -305,7 +305,7 @@
         const playAlbum = document.createElement("button");
         playAlbum.className = "album-track-play";
         playAlbum.type = "button";
-        playAlbum.textContent = "Play full album";
+        playAlbum.textContent = "Воспроизвести весь альбом";
         playAlbum.addEventListener("click", () => selectAlbumPlaylist(album));
         item.append(playAlbum);
         list.append(item);
@@ -318,7 +318,7 @@
         music.href = album.youtubeMusicUrl;
         music.target = "_blank";
         music.rel = "noopener noreferrer";
-        music.textContent = "Open full album in YouTube Music ↗";
+        music.textContent = "Открыть альбом в YouTube Music ↗";
         links.append(music);
       }
       const source = document.createElement("a");
@@ -326,7 +326,7 @@
       source.href = album.sourceUrl;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
-      source.textContent = "Album details ↗";
+      source.textContent = "Сведения об альбоме ↗";
       links.append(source);
       card.append(summary, list, links);
       fragment.append(card);
@@ -340,12 +340,12 @@
     renderAlbums(query);
     ui.list.replaceChildren();
     ui.count.textContent = String(tracks.length).padStart(2, "0");
-    ui.summary.textContent = ALBUMS.length + (ALBUMS.length === 1 ? " album" : " albums") + " · " + tracks.length + (tracks.length === 1 ? " saved track" : " saved tracks");
+    ui.summary.textContent = "Альбомов: " + ALBUMS.length + " · сохранённых треков: " + tracks.length;
 
     if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = tracks.length ? "No tracks match this search." : "Your library is empty. Add a YouTube link to start your collection.";
+      empty.textContent = tracks.length ? "По этому запросу композиции не найдены." : "Библиотека пуста. Добавь ссылку YouTube, чтобы начать собирать коллекцию.";
       ui.list.append(empty);
       return;
     }
@@ -361,7 +361,7 @@
       const select = document.createElement("button");
       select.className = "track-select";
       select.type = "button";
-      select.setAttribute("aria-label", "Play " + track.title);
+      select.setAttribute("aria-label", "Воспроизвести " + track.title);
       select.addEventListener("click", () => selectTrack(track.id));
 
       const art = document.createElement("span");
@@ -381,8 +381,8 @@
       remove.className = "remove-track";
       remove.type = "button";
       remove.textContent = "×";
-      remove.title = "Remove " + track.title;
-      remove.setAttribute("aria-label", "Remove " + track.title + " from library");
+      remove.title = "Удалить " + track.title;
+      remove.setAttribute("aria-label", "Удалить " + track.title + " из библиотеки");
       remove.addEventListener("click", () => removeTrack(track.id));
       row.append(index, select, remove);
       fragment.append(row);
@@ -403,11 +403,11 @@
     updateCurrent();
     if (playerReady && player) {
       player.loadPlaylist({ list: album.youtubeMusicPlaylistId, listType: "playlist", index: 0 });
-      setStatus("Loading album");
-      ui.help.textContent = "Playing the full album. The album catalogue remains open.";
+      setStatus("Загрузка альбома");
+      ui.help.textContent = "Воспроизводится весь альбом. Каталог альбомов остаётся открытым.";
     } else {
-      setStatus("Connecting to YouTube");
-      ui.help.textContent = "The album will load when the YouTube player is ready.";
+      setStatus("Подключение к YouTube");
+      ui.help.textContent = "Альбом загрузится, когда проигрыватель YouTube будет готов.";
     }
   }
 
@@ -427,11 +427,11 @@
     renderLibrary();
     if (playerReady && player) {
       player.loadPlaylist({ list: album.youtubeMusicPlaylistId, listType: "playlist", index });
-      setStatus("Loading selected album track");
-      ui.help.textContent = "Playing " + title + " from " + album.title + ". YouTube controls remain available in the player.";
+      setStatus("Загрузка выбранной композиции");
+      ui.help.textContent = "Воспроизводится «" + title + "» из альбома «" + album.title + "». Элементы управления YouTube доступны в проигрывателе.";
     } else {
       setStatus("Connecting to YouTube");
-      ui.help.textContent = "Album track selected. It will load from the YouTube Music album when the player is ready.";
+      ui.help.textContent = "Композиция альбома выбрана. Она загрузится из альбома YouTube Music, когда проигрыватель будет готов.";
     }
   }
 
@@ -448,11 +448,11 @@
     renderLibrary();
     if (playerReady && player) {
       player.loadVideoById(track.videoId);
-      setStatus("Loading selected track");
-      ui.help.textContent = "If YouTube blocks embedding for this video, use Open on YouTube.";
+      setStatus("Загрузка выбранной композиции");
+      ui.help.textContent = "Если YouTube запретит встраивание этого видео, открой его непосредственно на YouTube.";
     } else {
       setStatus("Connecting to YouTube");
-      ui.help.textContent = "The selected track will be ready when the YouTube player connects.";
+      ui.help.textContent = "Выбранная композиция будет готова после подключения проигрывателя YouTube.";
     }
   }
 
@@ -483,23 +483,23 @@
 
   function playerErrorMessage(code) {
     const errors = {
-      2: "YouTube rejected the video ID.",
-      5: "The YouTube HTML5 player reported an error.",
-      100: "This video is unavailable, private, or removed.",
-      101: "The video owner does not allow playback on external sites.",
+      2: "YouTube отклонил ID видео.",
+      5: "Встроенный HTML5-проигрыватель YouTube сообщил об ошибке.",
+      100: "Видео недоступно, закрыто или удалено.",
+      101: "Владелец видео запретил воспроизведение на внешних сайтах.",
       150: "The video owner does not allow playback on external sites.",
-      153: "YouTube did not receive an HTTP Referer. A browser privacy setting or extension may be stripping it."
+      153: "YouTube не получил HTTP Referer. Настройка приватности браузера или расширение может удалять этот заголовок."
     };
-    return errors[code] || "YouTube player error " + code + ".";
+    return errors[code] || "Ошибка проигрывателя YouTube: " + code + ".";
   }
 
   function handlePlayerError(event) {
     const code = event.data;
     const message = playerErrorMessage(code);
-    setStatus("Playback error " + code, "error");
-    ui.help.textContent = message + " You can still open the track directly on YouTube.";
-    showNotice("YouTube could not play this track", message + " Use Open on YouTube to check whether the video itself is available.", code === 5 || code === 153);
-    ui.play.textContent = "Play selected track";
+    setStatus("Ошибка воспроизведения " + code, "error");
+    ui.help.textContent = message + " Композицию можно открыть непосредственно на YouTube.";
+    showNotice("YouTube не смог воспроизвести эту композицию", message + " Открой видео на YouTube, чтобы проверить его доступность.", code === 5 || code === 153);
+    ui.play.textContent = "Воспроизвести выбранную композицию";
     if (readyTimer) clearTimeout(readyTimer);
   }
 
@@ -513,23 +513,23 @@
       saveUiState();
     }
     if (event.data === state.PLAYING) {
-      setStatus("Playing on YouTube", "ready");
-      ui.play.textContent = "Pause";
+      setStatus("Воспроизводится на YouTube", "ready");
+      ui.play.textContent = "Пауза";
       hideNotice();
     } else if (event.data === state.PAUSED || event.data === state.ENDED || event.data === state.CUED) {
       if (event.data === state.ENDED) playbackTimeSeconds = 0;
       saveUiState();
-      setStatus(event.data === state.ENDED ? "Track ended" : "Ready to play", "ready");
+      setStatus(event.data === state.ENDED ? "Композиция завершена" : "Готово к воспроизведению", "ready");
       ui.play.textContent = "Play selected track";
     } else if (event.data === state.BUFFERING) {
-      setStatus("Buffering");
+      setStatus("Буферизация");
     }
   }
 
   function createPlayer() {
     if (player || !window.YT || !window.YT.Player) return;
     if (retryLoading) {
-      updateNoticeProgress("Preparing YouTube player", "The player API is loaded. Waiting for the embedded player to become ready…");
+      updateNoticeProgress("Подготовка проигрывателя YouTube", "The player API is loaded. Waiting for the embedded player to become ready…");
     }
     const track = currentTrack();
     try {
@@ -544,8 +544,8 @@
             clearTimers();
             setRetryLoading(false);
             updateCurrent();
-            setStatus("YouTube player ready", "ready");
-            ui.help.textContent = "Connected to YouTube. Playback starts only after you select a track or press Play.";
+            setStatus("Проигрыватель YouTube готов", "ready");
+            ui.help.textContent = "Подключено к YouTube. Воспроизведение начнётся после выбора композиции или нажатия кнопки Play.";
             hideNotice();
             if (activeAlbumTrack?.playlistId) {
               const playlistOptions = {
@@ -570,16 +570,16 @@
       });
       readyTimer = window.setTimeout(() => {
         if (!playerReady) {
-          setStatus("YouTube player did not respond", "error");
-          ui.help.textContent = "The player API loaded, but the embedded player did not become ready.";
-          showNotice("YouTube is not responding", "The embedded player did not become ready. Check YouTube availability, then retry.", true);
+          setStatus("Проигрыватель YouTube не ответил", "error");
+          ui.help.textContent = "API проигрывателя загрузился, но встроенный проигрыватель не перешёл в состояние готовности.";
+          showNotice("YouTube не отвечает", "Встроенный проигрыватель не стал готов. Проверь доступность YouTube и повтори попытку.", true);
         }
       }, 20000);
     } catch (error) {
-      console.error("Could not create YouTube player:", error);
+      console.error("Не удалось создать проигрыватель YouTube:", error);
       player = null;
       setStatus("Could not create YouTube player", "error");
-      showNotice("Could not create YouTube player", "The YouTube API loaded, but the player could not be created. Retry the connection.", true);
+      showNotice("Could not create YouTube player", "API YouTube загрузился, но создать проигрыватель не удалось. Повтори подключение.", true);
     }
   }
 
@@ -587,7 +587,7 @@
     clearTimers();
     apiScript = null;
     if (retryLoading) {
-      updateNoticeProgress("Preparing YouTube player", "YouTube responded. Initialising the embedded player…");
+      updateNoticeProgress("Preparing YouTube player", "YouTube ответил. Инициализируем встроенный проигрыватель…");
     }
     createPlayer();
   }
@@ -600,7 +600,7 @@
     }
     if (!navigator.onLine) {
       setStatus("Offline", "error");
-      showNotice("No internet connection", "Your browser reports that it is offline. Restore the connection and retry.", true);
+      showNotice("Нет подключения к интернету", "Браузер сообщает об отсутствии сети. Восстанови подключение и повтори попытку.", true);
       return;
     }
 
@@ -618,9 +618,9 @@
     if (apiScript) return;
 
     setStatus("Connecting to YouTube");
-    ui.help.textContent = "Loading the official YouTube player in the background.";
+    ui.help.textContent = "Загружаем официальный проигрыватель YouTube в фоновом режиме.";
     if (retryLoading) {
-      updateNoticeProgress("Connecting to YouTube", "Network is available. Downloading the official YouTube player API…");
+      updateNoticeProgress("Connecting to YouTube", "Сеть доступна. Загружаем официальный YouTube Player API…");
     }
     apiScript = document.createElement("script");
     apiScript.src = "https://www.youtube.com/iframe_api";
@@ -629,9 +629,9 @@
       apiScript.remove();
       apiScript = null;
       clearTimers();
-      setStatus("Cannot reach YouTube", "error");
-      ui.help.textContent = "The browser could not load youtube.com/iframe_api. Check network access, DNS, browser protection or content-blocking extensions.";
-      showNotice("Cannot connect to YouTube", "The YouTube player API could not be downloaded. Check your connection or content blockers, then retry.", true);
+      setStatus("Нет доступа к YouTube", "error");
+      ui.help.textContent = "Браузер не смог загрузить youtube.com/iframe_api. Проверь доступ к сети, DNS, защиту браузера и расширения блокировки содержимого.";
+      showNotice("Не удалось подключиться к YouTube", "Не удалось загрузить YouTube Player API. Проверь подключение и блокировщики содержимого, затем повтори попытку.", true);
     };
     document.head.append(apiScript);
 
@@ -640,9 +640,9 @@
         if (apiScript) apiScript.remove();
         apiScript = null;
         clearTimers();
-        setStatus("YouTube connection timed out", "error");
-        ui.help.textContent = "The YouTube player API did not load within 15 seconds.";
-        showNotice("YouTube is not responding", "The player API did not load within 15 seconds. Check whether YouTube is reachable from this browser, then retry.", true);
+        setStatus("Истекло время ожидания YouTube", "error");
+        ui.help.textContent = "YouTube Player API не загрузился за 15 секунд.";
+        showNotice("YouTube is not responding", "Player API не загрузился за 15 секунд. Проверь, доступен ли YouTube в этом браузере, затем повтори попытку.", true);
       }
     }, 15000);
   }
@@ -651,9 +651,9 @@
     if (retryLoading) return;
 
     setRetryLoading(true);
-    setStatus("Reconnecting to YouTube");
-    updateNoticeProgress("Reconnecting to YouTube", "Checking the network connection…");
-    ui.help.textContent = "Retry requested. Checking connectivity and reconnecting to the YouTube player.";
+    setStatus("Повторное подключение к YouTube");
+    updateNoticeProgress("Reconnecting to YouTube", "Проверяем подключение к сети…");
+    ui.help.textContent = "Запрошено повторное подключение. Проверяем сеть и подключаем проигрыватель YouTube.";
 
     if (player) {
       try { player.destroy(); } catch (error) { console.warn("Could not reset the player:", error); }
@@ -690,14 +690,14 @@
     event.preventDefault();
     const videoId = parseVideoId(ui.url.value);
     if (!videoId) {
-      showFormMessage("Enter a valid YouTube / YouTube Music URL, youtu.be URL, or 11-character video ID.", true);
+      showFormMessage("Введи корректную ссылку YouTube или YouTube Music, ссылку youtu.be либо 11-символьный ID видео.", true);
       ui.url.focus();
       return;
     }
     const track = {
       id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "track-" + Date.now(),
       videoId,
-      title: ui.inputTitle.value.trim() || "YouTube track " + (tracks.length + 1),
+      title: ui.inputTitle.value.trim() || "Трек YouTube " + (tracks.length + 1),
       artist: ui.inputArtist.value.trim(),
       addedAt: new Date().toISOString()
     };
@@ -706,7 +706,7 @@
     saveLibrary();
     saveUiState();
     ui.form.reset();
-    showFormMessage("Added to your local library.", false);
+    showFormMessage("Добавлено в локальную библиотеку.", false);
     updateCurrent();
     renderLibrary();
     if (playerReady && player) player.cueVideoById(track.videoId);
@@ -736,7 +736,7 @@
 
   window.addEventListener("offline", () => {
     setStatus("Offline", "error");
-    showNotice("No internet connection", "Your browser reports that it is offline. The player will retry automatically when the connection returns.", false);
+    showNotice("No internet connection", "Your browser reports that it is offline. Проигрыватель повторит попытку автоматически после восстановления подключения.", false);
   });
 
   window.addEventListener("online", () => {
@@ -744,7 +744,7 @@
       hideNotice();
       setStatus("YouTube player ready", "ready");
     } else {
-      showNotice("Connection restored", "Reconnecting to YouTube…", false);
+      showNotice("Подключение восстановлено", "Повторное подключение к YouTube…", false);
       retryConnection();
     }
   });
