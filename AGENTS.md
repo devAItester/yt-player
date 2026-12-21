@@ -31,8 +31,9 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 ## Documentation and project context
 - The canonical project documentation is stored in docs/ in the main repository. Start project tasks with docs/README.md, then read the relevant documents and inspect the current implementation.
 - Do not use the GitHub Wiki as a project dependency. The available GitHub integration can read and write files in the main repository but cannot access the separate Wiki repository. The reason is documented in docs/О-документации-и-Wiki.md.
-- Keep README.md, docs/, CHANGELOG.md, privacy.html, and terms.html in Russian. AGENTS.md may remain in English. Preserve original names for APIs, code identifiers, HTTP headers, and configuration keys.
+- Keep all user-visible website text, README.md, docs/, CHANGELOG.md, privacy.html, and terms.html in Russian. AGENTS.md may remain in English. Preserve original names for APIs, code identifiers, HTTP headers, and configuration keys.
 - Distinguish verified facts, observations from a particular browser session, hypotheses, and unresolved questions. Do not describe an internal YouTube or browser mechanism as confirmed unless it is documented or directly measured.
+- Do not change Firefox cache preferences or playback architecture during investigation without first recording a baseline and obtaining the user's explicit decision.
 - Record playback architecture in docs/Архитектура-воспроизведения.md and browser/media-cache research in docs/Буферизация-и-кеш.md.
 - Keep agent rules here and release history in CHANGELOG.md.
 
