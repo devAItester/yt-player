@@ -192,7 +192,7 @@
     ui.notice.setAttribute("aria-busy", String(loading));
     ui.retry.disabled = loading;
     ui.retry.setAttribute("aria-busy", String(loading));
-    ui.retry.textContent = loading ? "Подключение…" : "Retry";
+    ui.retry.textContent = loading ? "Подключение…" : "Повторить";
     ui.dismiss.hidden = loading;
   }
 
@@ -373,7 +373,7 @@
       const title = document.createElement("strong");
       title.textContent = track.title;
       const artist = document.createElement("small");
-      artist.textContent = track.artist || "Artist not set";
+      artist.textContent = track.artist || "Исполнитель не указан";
       copy.append(title, artist);
       select.append(art, copy);
 
@@ -430,7 +430,7 @@
       setStatus("Загрузка выбранной композиции");
       ui.help.textContent = "Воспроизводится «" + title + "» из альбома «" + album.title + "». Элементы управления YouTube доступны в проигрывателе.";
     } else {
-      setStatus("Connecting to YouTube");
+      setStatus("Подключение к YouTube");
       ui.help.textContent = "Композиция альбома выбрана. Она загрузится из альбома YouTube Music, когда проигрыватель будет готов.";
     }
   }
@@ -451,7 +451,7 @@
       setStatus("Загрузка выбранной композиции");
       ui.help.textContent = "Если YouTube запретит встраивание этого видео, открой его непосредственно на YouTube.";
     } else {
-      setStatus("Connecting to YouTube");
+      setStatus("Подключение к YouTube");
       ui.help.textContent = "Выбранная композиция будет готова после подключения проигрывателя YouTube.";
     }
   }
@@ -520,7 +520,7 @@
       if (event.data === state.ENDED) playbackTimeSeconds = 0;
       saveUiState();
       setStatus(event.data === state.ENDED ? "Композиция завершена" : "Готово к воспроизведению", "ready");
-      ui.play.textContent = "Play selected track";
+      ui.play.textContent = "Воспроизвести выбранную композицию";
     } else if (event.data === state.BUFFERING) {
       setStatus("Буферизация");
     }
@@ -578,8 +578,8 @@
     } catch (error) {
       console.error("Не удалось создать проигрыватель YouTube:", error);
       player = null;
-      setStatus("Could not create YouTube player", "error");
-      showNotice("Could not create YouTube player", "API YouTube загрузился, но создать проигрыватель не удалось. Повтори подключение.", true);
+      setStatus("Не удалось создать проигрыватель YouTube", "error");
+      showNotice("Не удалось создать проигрыватель YouTube", "API YouTube загрузился, но создать проигрыватель не удалось. Повтори подключение.", true);
     }
   }
 
@@ -599,7 +599,7 @@
       return;
     }
     if (!navigator.onLine) {
-      setStatus("Offline", "error");
+      setStatus("Нет подключения к сети", "error");
       showNotice("Нет подключения к интернету", "Браузер сообщает об отсутствии сети. Восстанови подключение и повтори попытку.", true);
       return;
     }
@@ -617,10 +617,10 @@
     }
     if (apiScript) return;
 
-    setStatus("Connecting to YouTube");
+    setStatus("Подключение к YouTube");
     ui.help.textContent = "Загружаем официальный проигрыватель YouTube в фоновом режиме.";
     if (retryLoading) {
-      updateNoticeProgress("Connecting to YouTube", "Сеть доступна. Загружаем официальный YouTube Player API…");
+      updateNoticeProgress("Подключение к YouTube", "Сеть доступна. Загружаем официальный YouTube Player API…");
     }
     apiScript = document.createElement("script");
     apiScript.src = "https://www.youtube.com/iframe_api";
@@ -642,7 +642,7 @@
         clearTimers();
         setStatus("Истекло время ожидания YouTube", "error");
         ui.help.textContent = "YouTube Player API не загрузился за 15 секунд.";
-        showNotice("YouTube is not responding", "Player API не загрузился за 15 секунд. Проверь, доступен ли YouTube в этом браузере, затем повтори попытку.", true);
+        showNotice("YouTube не отвечает", "Player API не загрузился за 15 секунд. Проверь, доступен ли YouTube в этом браузере, затем повтори попытку.", true);
       }
     }, 15000);
   }
@@ -735,14 +735,14 @@
   }, 2000);
 
   window.addEventListener("offline", () => {
-    setStatus("Offline", "error");
-    showNotice("No internet connection", "Your browser reports that it is offline. Проигрыватель повторит попытку автоматически после восстановления подключения.", false);
+    setStatus("Нет подключения к сети", "error");
+    showNotice("Нет подключения к интернету", "Your browser reports that it is offline. Проигрыватель повторит попытку автоматически после восстановления подключения.", false);
   });
 
   window.addEventListener("online", () => {
     if (playerReady) {
       hideNotice();
-      setStatus("YouTube player ready", "ready");
+      setStatus("Проигрыватель YouTube готов", "ready");
     } else {
       showNotice("Подключение восстановлено", "Повторное подключение к YouTube…", false);
       retryConnection();
