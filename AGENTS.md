@@ -70,3 +70,11 @@ Build a lightweight personal music catalogue and listening interface hosted as a
 6. Add only verified IDs to the album catalogue. Never invent, infer, or guess IDs. If no reliable match is found, leave the ID absent and present the track as unresolved metadata/search, not as playable.
 7. Preserve album track order. Keep album records separate from the user's saved-track queue and do not change its localStorage schema.
 8. Record authoritative album sources and per-track match evidence in docs/Каталог-альбомов.md so future catalogue changes are auditable. Mark unresolved matches explicitly.
+
+## GitHub usage and billing guardrails (mandatory)
+
+- Treat all GitHub quotas as user-controlled resources, including included Actions minutes, AI credits, storage, and compute. Do not consume them for speculative work, routine checks, redundant tests, or experiments.
+- Never create, enable, modify, dispatch, rerun, or trigger GitHub Actions workflows or hosted runners without the user's explicit prior approval for that specific work. Do not add automatic push, pull-request, or scheduled CI triggers by default.
+- Never start Codespaces or enable paid build/deploy services, package or LFS storage, paid third-party APIs, or other potentially billable resources without first explaining the purpose and likely cost and obtaining explicit approval.
+- Prefer minimal local verification. Inspect the current state first, run only the checks needed to answer the specific question, and do not substitute paid CI for checks that can be performed locally.
+- A small charge or usage within an included quota is still unauthorized unless the user has explicitly approved it. When approval is absent, do not run the operation.
